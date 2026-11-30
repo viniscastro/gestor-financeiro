@@ -577,6 +577,8 @@ export default function CardsManager() {
       head: [['Data', 'Produto', 'Valor']],
       body: rows,
       theme: 'striped',
+      headStyles: { fillColor: [124, 58, 237], textColor: [255, 255, 255], fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [245, 243, 255] },
     })
     const finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY ?? 36
     doc.setFontSize(16)
@@ -587,7 +589,7 @@ export default function CardsManager() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center rounded-xl bg-slate-200 p-12 dark:bg-slate-700">
+      <div className="surface flex items-center justify-center p-16">
         <LoaderCircle className="h-6 w-6 animate-spin text-muted" />
       </div>
     )

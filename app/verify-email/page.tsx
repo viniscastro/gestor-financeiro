@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import AuthShell from '@/components/auth-shell'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import VerifyEmailForm from '@/components/verify-email-form'
@@ -25,11 +26,8 @@ export default async function VerifyEmailPage({
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
-      <div className="pointer-events-none absolute inset-0 app-backdrop-gradient" />
-      <div className="relative">
-        <VerifyEmailForm initialEmail={email} isLoggedIn={Boolean(session?.user?.id)} />
-      </div>
-    </div>
+    <AuthShell>
+      <VerifyEmailForm initialEmail={email} isLoggedIn={Boolean(session?.user?.id)} />
+    </AuthShell>
   )
 }

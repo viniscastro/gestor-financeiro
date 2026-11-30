@@ -102,6 +102,10 @@ import { ArrowDownRightIcon as ArrowDownRightBase } from '@phosphor-icons/react/
 import { ChartLineUpIcon as ChartLineUpBase } from '@phosphor-icons/react/dist/ssr/ChartLineUp'
 import { DotsThreeIcon as MoreHorizontalBase } from '@phosphor-icons/react/dist/ssr/DotsThree'
 import { CaretUpDownIcon as ChevronsUpDownBase } from '@phosphor-icons/react/dist/ssr/CaretUpDown'
+import { ArrowRightIcon as ArrowRightBase } from '@phosphor-icons/react/dist/ssr/ArrowRight'
+import { GithubLogoIcon as GithubBase } from '@phosphor-icons/react/dist/ssr/GithubLogo'
+import { DeviceMobileIcon as SmartphoneBase } from '@phosphor-icons/react/dist/ssr/DeviceMobile'
+import { LightningIcon as ZapBase } from '@phosphor-icons/react/dist/ssr/Lightning'
 
 export type { IconProps }
 
@@ -209,3 +213,7 @@ export const ArrowDownRight = duotone(ArrowDownRightBase, 'ArrowDownRight')
 export const ChartLineUp = duotone(ChartLineUpBase, 'ChartLineUp')
 export const MoreHorizontal = duotone(MoreHorizontalBase, 'MoreHorizontal')
 export const ChevronsUpDown = duotone(ChevronsUpDownBase, 'ChevronsUpDown')
+export const ArrowRight = duotone(ArrowRightBase, 'ArrowRight')
+export const Github = duotone(GithubBase, 'Github')
+export const Smartphone = duotone(SmartphoneBase, 'Smartphone')
+export const Zap = duotone(ZapBase, 'Zap')
