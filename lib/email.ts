@@ -5,16 +5,16 @@ function buildHtml(code: string): string {
   return `
     <div style="font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;padding:32px 16px">
       <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden">
-        <div style="background:#4f46e5;padding:20px 24px">
-          <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700">🐷 Gestor Financeiro</p>
+        <div style="background:#7c3aed;background-image:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 55%,#c026d3 100%);padding:20px 24px">
+          <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700"><span style="display:inline-block;width:26px;height:26px;margin-right:8px;border-radius:8px;background:rgba(255,255,255,0.2);text-align:center;line-height:26px;font-size:15px;vertical-align:middle">&#8599;</span><span style="vertical-align:middle">Gestor Financeiro</span></p>
         </div>
         <div style="padding:28px 24px">
           <h1 style="margin:0 0 12px;font-size:20px;color:#18181b">Confirme seu e-mail</h1>
           <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#52525b">
             Use o código abaixo para confirmar sua conta. Ele expira em 10 minutos.
           </p>
-          <div style="background:#eef2ff;border:1px dashed #6366f1;border-radius:12px;padding:20px;text-align:center">
-            <span style="font-size:32px;font-weight:800;letter-spacing:8px;color:#4338ca">${code}</span>
+          <div style="background:#f5f3ff;border:1px dashed #8b5cf6;border-radius:12px;padding:20px;text-align:center">
+            <span style="font-size:32px;font-weight:800;letter-spacing:8px;color:#6d28d9">${code}</span>
           </div>
           <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#a1a1aa">
             Se você não fez esse pedido, pode ignorar este e-mail.
@@ -29,16 +29,16 @@ function buildResetHtml(code: string): string {
   return `
     <div style="font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;padding:32px 16px">
       <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden">
-        <div style="background:#4f46e5;padding:20px 24px">
-          <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700">🐷 Gestor Financeiro</p>
+        <div style="background:#7c3aed;background-image:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 55%,#c026d3 100%);padding:20px 24px">
+          <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700"><span style="display:inline-block;width:26px;height:26px;margin-right:8px;border-radius:8px;background:rgba(255,255,255,0.2);text-align:center;line-height:26px;font-size:15px;vertical-align:middle">&#8599;</span><span style="vertical-align:middle">Gestor Financeiro</span></p>
         </div>
         <div style="padding:28px 24px">
           <h1 style="margin:0 0 12px;font-size:20px;color:#18181b">Redefinição de senha</h1>
           <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#52525b">
             Use o código abaixo para criar uma nova senha. Ele expira em 10 minutos.
           </p>
-          <div style="background:#eef2ff;border:1px dashed #6366f1;border-radius:12px;padding:20px;text-align:center">
-            <span style="font-size:32px;font-weight:800;letter-spacing:8px;color:#4338ca">${code}</span>
+          <div style="background:#f5f3ff;border:1px dashed #8b5cf6;border-radius:12px;padding:20px;text-align:center">
+            <span style="font-size:32px;font-weight:800;letter-spacing:8px;color:#6d28d9">${code}</span>
           </div>
           <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#a1a1aa">
             Se você não pediu para redefinir a senha, pode ignorar este e-mail.
@@ -129,7 +129,7 @@ function buildDeleteHtml(code: string): string {
     <div style="font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;padding:32px 16px">
       <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden">
         <div style="background:#ef4444;padding:20px 24px">
-          <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700">🐷 Gestor Financeiro</p>
+          <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700"><span style="display:inline-block;width:26px;height:26px;margin-right:8px;border-radius:8px;background:rgba(255,255,255,0.2);text-align:center;line-height:26px;font-size:15px;vertical-align:middle">&#8599;</span><span style="vertical-align:middle">Gestor Financeiro</span></p>
         </div>
         <div style="padding:28px 24px">
           <h1 style="margin:0 0 12px;font-size:20px;color:#18181b">Exclusão de conta</h1>

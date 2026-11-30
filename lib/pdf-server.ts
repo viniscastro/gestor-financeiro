@@ -82,8 +82,8 @@ export function buildReportEmailHtml(
   return `
     <div style="font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;padding:32px 16px">
       <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden">
-        <div style="background:#4f46e5;padding:20px 24px">
-          <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700">🐷 Gestor Financeiro</p>
+        <div style="background:#7c3aed;background-image:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 55%,#c026d3 100%);padding:20px 24px">
+          <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700"><span style="display:inline-block;width:26px;height:26px;margin-right:8px;border-radius:8px;background:rgba(255,255,255,0.2);text-align:center;line-height:26px;font-size:15px;vertical-align:middle">&#8599;</span><span style="vertical-align:middle">Gestor Financeiro</span></p>
         </div>
         <div style="padding:28px 24px">
           <h1 style="margin:0 0 8px;font-size:20px;color:#18181b">Relatório Mensal</h1>
