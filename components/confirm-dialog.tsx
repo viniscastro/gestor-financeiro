@@ -1,6 +1,7 @@
 'use client'
 
-import { AlertTriangle, LoaderCircle, ShieldCheck } from '@/components/icons'
+import { AlertTriangle, ShieldCheck } from '@/components/icons'
+import { Button } from '@/components/ui/button'
 import Modal from '@/components/modal'
 
 interface ConfirmDialogProps {
@@ -24,49 +25,33 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const confirmClass =
-    confirmVariant === 'danger'
-      ? 'bg-rose-600 hover:bg-rose-500'
-      : 'bg-brand-600 hover:bg-brand-500'
+  const danger = confirmVariant === 'danger'
 
   return (
     <Modal open={open} onClose={onCancel} title={title}>
       <div className="flex items-start gap-4">
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-            confirmVariant === 'primary' ? 'bg-brand-500' : 'bg-rose-500'
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${
+            danger
+              ? 'bg-rose-50 text-rose-600 ring-rose-200 dark:bg-rose-500/12 dark:text-rose-400 dark:ring-rose-500/25'
+              : 'bg-brand-50 text-brand-600 ring-brand-200 dark:bg-brand-500/15 dark:text-brand-300 dark:ring-brand-500/30'
           }`}
         >
-          {confirmVariant === 'primary' ? (
-            <ShieldCheck aria-hidden="true" className="h-5 w-5 text-white" />
+          {danger ? (
+            <AlertTriangle aria-hidden="true" className="h-5 w-5" />
           ) : (
-            <AlertTriangle aria-hidden="true" className="h-5 w-5 text-white" />
+            <ShieldCheck aria-hidden="true" className="h-5 w-5" />
           )}
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {message}
-          </p>
-        </div>
+        <p className="min-w-0 flex-1 pt-2 text-sm leading-relaxed text-muted">{message}</p>
       </div>
-      <div className="mt-6 flex justify-end gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={loading}
-          className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
-        >
+      <div className="mt-6 flex justify-end gap-2">
+        <Button variant="secondary" onClick={onCancel} disabled={loading}>
           Cancelar
-        </button>
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={loading}
-          className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${confirmClass}`}
-        >
-          {loading && <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />}
+        </Button>
+        <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>
           {confirmLabel}
-        </button>
+        </Button>
       </div>
     </Modal>
   )

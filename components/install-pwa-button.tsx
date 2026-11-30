@@ -52,7 +52,7 @@ export default function InstallPwaButton({ compact, onAction }: Props) {
         onClick={handleInstall}
         title="Instalar app"
         aria-label="Instalar app"
-        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-foreground"
       >
         <Download aria-hidden="true" className="h-5 w-5" />
       </button>

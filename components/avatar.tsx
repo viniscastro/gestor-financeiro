@@ -14,7 +14,7 @@ export default function Avatar({
         src={image}
         alt={name ?? 'Avatar'}
         referrerPolicy="no-referrer"
-        className={`shrink-0 rounded-full object-cover ${className}`}
+        className={`shrink-0 rounded-full object-cover ring-2 ring-surface ${className}`}
       />
     )
   }
@@ -32,7 +32,7 @@ export default function Avatar({
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-full bg-brand-100 dark:bg-brand-900 font-bold text-brand-600 dark:text-brand-400 ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-fuchsia-500 font-semibold text-white ring-2 ring-surface ${className}`}
     >
       {initials}
     </div>

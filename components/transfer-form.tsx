@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowRightLeft, LoaderCircle, X } from '@/components/icons'
+import { ArrowRightLeft, LoaderCircle } from '@/components/icons'
 import CurrencyInput from '@/components/currency-input'
 import DatePicker from '@/components/date-picker'
 import Select from '@/components/select'
@@ -63,16 +63,6 @@ export default function TransferForm({ open, accounts, onClose, onDone }: Props)
 
   return (
     <Modal open onClose={onClose} title="Transferência entre contas">
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-          aria-label="Fechar"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
           <div>
