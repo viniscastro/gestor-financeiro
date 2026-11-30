@@ -1,14 +1,13 @@
 'use client'
 
 import { useEffect, useState, useCallback, useSyncExternalStore } from 'react'
-import { Check, Eye, EyeOff, RotateCcw, X } from '@/components/icons'
+import { Check, Eye, EyeOff, RotateCcw } from '@/components/icons'
 import Modal from '@/components/modal'
 
 const STORAGE_KEY = 'gf-dashboard-cards'
 const EVENT = 'gf-cards-change'
 
 export const CARD_IDS = [
-  { id: 'saldo', label: 'Saldo total' },
   { id: 'entradas', label: 'Entradas no mês' },
   { id: 'saidas', label: 'Saídas no mês' },
   { id: 'guardado', label: 'Guardado (metas)' },
@@ -63,8 +62,10 @@ function getSnapshot() {
   return currentVisible
 }
 
+// Precisa ser sempre a mesma referência, senão o React acusa loop infinito.
+const SERVER_SNAPSHOT: DashboardCardId[] = CARD_IDS.map((c) => c.id)
 function getServerSnapshot() {
-  return CARD_IDS.map((c) => c.id)
+  return SERVER_SNAPSHOT
 }
 
 export function useDashboardCards(initialCards?: DashboardCardId[] | null) {
@@ -120,16 +121,6 @@ export default function DashboardCardEditor() {
       title="Editar cards"
       wide
     >
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-            aria-label="Fechar"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
         <div className="space-y-1">
           {CARD_IDS.map((card) => {
             const active = visible.includes(card.id)

@@ -67,14 +67,14 @@ export default function HeaderActions({ defaultTheme = 'light' }: { defaultTheme
 
   if (!isDashboard) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
         <NotificationBell />
         <button
           type="button"
           onClick={cycle}
           title={labels[theme]}
           aria-label={`Alternar tema (atual: ${labels[theme]})`}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-foreground aria-expanded:bg-surface-2 aria-expanded:text-foreground"
         >
           <Icon aria-hidden="true" className="h-5 w-5" />
         </button>
@@ -83,14 +83,14 @@ export default function HeaderActions({ defaultTheme = 'light' }: { defaultTheme
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1">
       <NotificationBell />
       <InstallPwaButton compact />
       <div className="relative" data-header-menu>
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-foreground aria-expanded:bg-surface-2 aria-expanded:text-foreground"
           aria-label="Menu"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
@@ -99,7 +99,7 @@ export default function HeaderActions({ defaultTheme = 'light' }: { defaultTheme
         </button>
 
         {menuOpen && (
-          <div className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-800">
+          <div className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden animate-pop-in rounded-xl border border-border bg-surface shadow-pop">
             <button
               type="button"
               onClick={cycle}

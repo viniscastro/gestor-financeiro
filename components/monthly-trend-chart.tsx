@@ -1,16 +1,10 @@
 'use client'
 
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatBRL } from '@/lib/format'
+import { Card, CardHeader } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
+import { BarChart3 } from '@/components/icons'
 
 export type MonthlyPoint = {
   label: string
@@ -36,74 +30,85 @@ function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-xl dark:border-slate-700 dark:bg-slate-800">
-      <p className="mb-1 font-medium text-slate-700 dark:text-slate-300">{label}</p>
-      {payload.map((entry: TooltipEntry) => (
-        <p key={String(entry.dataKey)} style={{ color: entry.color }}>
-          {entry.name}: {formatBRL(Number(entry.value))}
-        </p>
+    <div className="min-w-40 rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-pop">
+      <p className="mb-1.5 font-semibold capitalize text-foreground">{label}</p>
+      {payload.map((entry) => (
+        <div key={String(entry.dataKey)} className="flex items-center justify-between gap-4 py-0.5">
+          <span className="flex items-center gap-1.5 text-muted">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
+            {entry.name}
+          </span>
+          <span className="num font-semibold text-foreground">{formatBRL(Number(entry.value))}</span>
+        </div>
       ))}
     </div>
   )
 }
 
-const legendStyle = { color: 'var(--chart-axis)' }
+function compactBRL(cents: number) {
+  const v = cents / 100
+  if (Math.abs(v) >= 1000) return `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
+  return v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+}
 
-export default function MonthlyTrendChart({ data }: { data: MonthlyPoint[] }) {
+export default function MonthlyTrendChart({ data, className }: { data: MonthlyPoint[]; className?: string }) {
   const hasData = data.some((m) => m.income > 0 || m.expense > 0)
 
-  if (!hasData) {
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
-        <h2 className="mb-1 text-base font-semibold text-slate-900 dark:text-slate-50">
-          Tendência mensal
-        </h2>
-        <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Entradas vs. saídas</p>
-        <p className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
-          Adicione transações para ver a tendência.
-        </p>
-      </div>
-    )
-  }
+  const legend = (
+    <div className="flex items-center gap-3 text-xs text-muted">
+      <span className="flex items-center gap-1.5">
+        <span className="h-2 w-2 rounded-full bg-[var(--chart-income)]" />
+        Entradas
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="h-2 w-2 rounded-full bg-[var(--chart-expense)]" />
+        Saídas
+      </span>
+    </div>
+  )
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
-      <h2 className="mb-1 text-base font-semibold text-slate-900 dark:text-slate-50">
-        Tendência mensal
-      </h2>
-      <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Entradas vs. saídas — últimos 6 meses</p>
-      <div
-        className="h-56 sm:h-64"
-        role="img"
-        aria-label="Gráfico de barras comparando entradas e saídas nos últimos meses"
-      >
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} barGap={4}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-            <XAxis
-              dataKey="label"
-              stroke="var(--chart-axis)"
-              fontSize={12}
-              tickLine={false}
-            />
-            <YAxis
-              width={72}
-              stroke="var(--chart-axis)"
-              fontSize={12}
-              tickLine={false}
-              axisLine={false}
-              tickFormatter={(v: number) => `R$ ${(v / 100).toLocaleString('pt-BR')}`}
-            />
-            <Tooltip
-              content={<ChartTooltip />}
-              cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
-            />
-            <Legend wrapperStyle={legendStyle} />
-            <Bar dataKey="income" name="Entradas" fill="#10b981" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="expense" name="Saídas" fill="#f43f5e" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+    <Card className={className}>
+      <CardHeader title="Tendência mensal" description="Entradas e saídas nos últimos 6 meses" action={hasData ? legend : undefined} />
+      {!hasData ? (
+        <EmptyState
+          icon={<BarChart3 />}
+          title="Sem movimentações ainda"
+          description="Adicione transações para acompanhar a tendência."
+        />
+      ) : (
+        <div
+          className="h-60 px-2 pb-3 pt-4 sm:h-72"
+          role="img"
+          aria-label="Gráfico de barras comparando entradas e saídas nos últimos meses"
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} barGap={6} barCategoryGap="28%">
+              <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
+              <XAxis
+                dataKey="label"
+                stroke="var(--chart-axis)"
+                fontSize={12}
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                tickFormatter={(v: string) => v.replace('.', '')}
+              />
+              <YAxis
+                width={56}
+                stroke="var(--chart-axis)"
+                fontSize={11}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={compactBRL}
+              />
+              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--chart-grid)', opacity: 0.6, radius: 6 }} />
+              <Bar dataKey="income" name="Entradas" fill="var(--chart-income)" radius={[6, 6, 2, 2]} maxBarSize={28} />
+              <Bar dataKey="expense" name="Saídas" fill="var(--chart-expense)" radius={[6, 6, 2, 2]} maxBarSize={28} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </Card>
   )
 }

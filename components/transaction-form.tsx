@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Info, LoaderCircle, Repeat, TrendingDown, TrendingUp, X } from '@/components/icons'
+import { Info, LoaderCircle, Repeat, TrendingDown, TrendingUp } from '@/components/icons'
 import CurrencyInput from '@/components/currency-input'
 import DatePicker from '@/components/date-picker'
 import Select, { type SelectOption } from '@/components/select'
@@ -150,16 +150,6 @@ function TransactionFormBody({
       onClose={onClose}
       title={transaction ? 'Editar transação' : 'Nova transação'}
     >
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-          aria-label="Fechar"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
           <div role="tablist" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">

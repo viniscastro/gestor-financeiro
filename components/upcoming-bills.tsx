@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { AlarmClock, Check, LoaderCircle } from '@/components/icons'
+import { Check, CreditCard, LoaderCircle, Receipt } from '@/components/icons'
+import { Card, CardHeader } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { formatBRL } from '@/lib/format'
 import type { AccountDto } from '@/lib/types'
 import Modal from '@/components/modal'
@@ -17,7 +20,7 @@ export type UpcomingBillDto = {
   kind?: 'BILL' | 'CARD'
 }
 
-export default function UpcomingBills({ bills }: { bills: UpcomingBillDto[] }) {
+export default function UpcomingBills({ bills, className }: { bills: UpcomingBillDto[]; className?: string }) {
   const router = useRouter()
   const [accounts, setAccounts] = useState<AccountDto[]>([])
   const [payingId, setPayingId] = useState<string | null>(null)
@@ -82,55 +85,70 @@ export default function UpcomingBills({ bills }: { bills: UpcomingBillDto[] }) {
 
   if (bills.length === 0) return null
 
+  const sorted = [...bills].sort((x, y) => x.days - y.days)
+
   return (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-800 dark:border-amber-800/60 dark:bg-amber-900/20 dark:text-amber-300">
-      <div className="mb-2 flex items-center gap-2">
-        <AlarmClock aria-hidden="true" className="h-4 w-4" />
-        <h2 className="text-base font-semibold">
-          Contas a vencer
-        </h2>
-      </div>
-      <ul className="space-y-1.5">
-        {bills.map((b) => {
+    <Card className={className}>
+      <CardHeader
+        title="Contas a vencer"
+        description="Próximos 7 dias e vencidas"
+        action={
+          <Link
+            href="/recurring"
+            className="text-xs font-semibold text-brand-600 transition hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+          >
+            Gerenciar
+          </Link>
+        }
+      />
+      <ul className="mt-3 divide-y divide-border px-2 pb-2">
+        {sorted.map((b) => {
           const isPaid = done.has(b.id)
+          const KindIcon = b.kind === 'CARD' ? CreditCard : Receipt
+          const due =
+            b.days < 0
+              ? { text: `Venceu há ${-b.days} ${b.days === -1 ? 'dia' : 'dias'}`, tone: 'danger' as const }
+              : b.days === 0
+                ? { text: 'Vence hoje', tone: 'warning' as const }
+                : b.days === 1
+                  ? { text: 'Vence amanhã', tone: 'warning' as const }
+                  : { text: `Em ${b.days} dias`, tone: 'neutral' as const }
           return (
-            <li key={b.id} className="flex items-center justify-between gap-2 text-sm font-medium">
-              <span className="truncate">{b.description}</span>
-              <span className="shrink-0">
-                {b.days < 0
-                  ? `venceu há ${-b.days} ${b.days === -1 ? 'dia' : 'dias'}`
-                  : b.days === 0
-                  ? 'vence hoje'
-                  : b.days === 1
-                    ? 'vence amanhã'
-                    : `em ${b.days} dias`}{' '}
-                · {formatBRL(b.amountCents)}
+            <li key={b.id} className="flex items-center gap-3 px-3 py-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted">
+                <KindIcon aria-hidden="true" className="h-[18px] w-[18px]" />
               </span>
-              <button
-                type="button"
-                onClick={() => handlePay(b)}
-                disabled={payingId === b.id || isPaid}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand-600 px-2 py-1 text-xs font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
-                title="Marcar como paga"
-              >
-                {payingId === b.id ? (
-                  <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-                ) : isPaid ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  'Paga'
-                )}
-              </button>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-foreground">{b.description}</p>
+                <div className="mt-0.5 flex items-center gap-2">
+                  <Badge tone={due.tone} dot={due.tone !== 'neutral'}>{due.text}</Badge>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-1.5">
+                <span className="num text-sm font-semibold text-foreground">{formatBRL(b.amountCents)}</span>
+                <button
+                  type="button"
+                  onClick={() => handlePay(b)}
+                  disabled={payingId === b.id || isPaid}
+                  className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 transition hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-brand-300 dark:ring-brand-500/30 dark:hover:bg-brand-500/10"
+                  title="Marcar como paga"
+                >
+                  {payingId === b.id ? (
+                    <LoaderCircle aria-hidden="true" className="h-3 w-3 animate-spin" />
+                  ) : isPaid ? (
+                    <>
+                      <Check aria-hidden="true" weight="bold" className="h-3 w-3" />
+                      Paga
+                    </>
+                  ) : (
+                    'Marcar paga'
+                  )}
+                </button>
+              </div>
             </li>
           )
         })}
       </ul>
-      <Link
-        href="/recurring"
-        className="mt-3 inline-flex text-xs font-semibold underline underline-offset-2"
-      >
-        Gerenciar recorrentes
-      </Link>
 
       <Modal open={!!cardBill} onClose={() => setCardBill(null)} title="Pagar fatura">
         <form
@@ -141,8 +159,8 @@ export default function UpcomingBills({ bills }: { bills: UpcomingBillDto[] }) {
           }}
         >
           {cardBill && (
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              {cardBill.description} · {formatBRL(cardBill.amountCents)}
+            <p className="text-sm text-muted">
+              {cardBill.description} · <span className="num font-semibold text-foreground">{formatBRL(cardBill.amountCents)}</span>
             </p>
           )}
           <div>
@@ -159,24 +177,15 @@ export default function UpcomingBills({ bills }: { bills: UpcomingBillDto[] }) {
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setCardBill(null)}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
-            >
+            <Button variant="secondary" onClick={() => setCardBill(null)}>
               Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={!accId || saving}
-              className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving && <LoaderCircle className="h-4 w-4 animate-spin" />}
+            </Button>
+            <Button type="submit" disabled={!accId} loading={saving}>
               Confirmar pagamento
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>
-    </div>
+    </Card>
   )
 }

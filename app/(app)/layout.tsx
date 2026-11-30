@@ -35,7 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-background">
+    <div className="min-h-screen bg-background">
       <ServerPreferencesScript theme={user.theme} dashboardCards={user.dashboardCards} />
       <a
         href="#main-content"
@@ -44,8 +44,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         Pular para o conteúdo principal
       </a>
       <Sidebar user={user} />
-      <main id="main-content" className="min-h-screen lg:pl-64">
-        <div className="mx-auto max-w-5xl px-4 py-8 pt-20 sm:px-6 sm:py-20 lg:px-6 lg:pt-16">{children}</div>
+      <main id="main-content" className="min-h-screen pt-14 lg:pl-64">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">{children}</div>
       </main>
     </div>
   )
