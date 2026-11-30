@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import type { Metadata } from 'next'
-import StatisticsCharts from '@/components/statistics-charts'
+import StatisticsCharts, { StatsExportButton } from '@/components/statistics-charts'
+import { PageHeader } from '@/components/ui/page-header'
 import CategoryComparison from '@/components/category-comparison'
 
 export const metadata: Metadata = {
@@ -75,12 +76,11 @@ export default async function StatsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Estatísticas</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Analise suas finanças com gráficos
-        </p>
-      </div>
+      <PageHeader
+        title="Estatísticas"
+        description="Para onde vai o seu dinheiro nos últimos 6 meses"
+        actions={<StatsExportButton monthly={monthly} byCategory={byCategory} totalExpense={totalExpense} />}
+      />
 
       <StatisticsCharts monthly={monthly} byCategory={byCategory} totalExpense={totalExpense} />
 

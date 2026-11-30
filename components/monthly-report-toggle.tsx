@@ -39,16 +39,16 @@ export default function MonthlyReportToggle({ enabled: initialEnabled }: Props) 
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
+    <div className="surface p-6">
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 text-white">
           <FileText className="h-5 w-5" />
         </div>
         <div className="flex-1">
-          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <p className="text-sm font-semibold text-foreground">
             Relatório mensal por e-mail
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-muted">
             Receba um PDF com o resumo do mês no dia 1 de cada mês
           </p>
         </div>

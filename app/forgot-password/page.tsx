@@ -1,12 +1,11 @@
 import { redirect } from 'next/navigation'
-import { auth } from '@/lib/auth'
+import { getExistingSessionUserId } from '@/lib/session'
 import ForgotPasswordEmailForm from '@/components/forgot-password-email-form'
 
 export const dynamic = 'force-dynamic'
 
 export default async function ForgotPasswordPage() {
-  const session = await auth()
-  if (session?.user?.id) redirect('/dashboard')
+  if (await getExistingSessionUserId()) redirect('/dashboard')
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">

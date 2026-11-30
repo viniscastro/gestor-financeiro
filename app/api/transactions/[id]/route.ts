@@ -7,7 +7,7 @@ import { parseLocalDate } from '@/lib/format'
 const transactionInclude = {
   account: { select: { name: true, color: true } },
   creditCard: { select: { name: true } },
-  category: { select: { id: true, name: true, color: true } },
+  category: { select: { id: true, name: true, color: true, icon: true } },
 } as const
 
 type Params = { params: Promise<{ id: string }> }

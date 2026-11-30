@@ -47,31 +47,31 @@ export default async function AccountPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Minha conta</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">Minha conta</h1>
+        <p className="text-sm text-muted">
           Gerencie suas informações de acesso
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
+      <div className="surface p-6">
         <div className="flex flex-wrap items-center gap-5">
           <AvatarUpload name={user.name ?? ''} image={user.image} />
           <div className="min-w-0">
-            <p className="text-base font-semibold text-slate-900 dark:text-white">
+            <p className="text-base font-semibold text-foreground">
               {user.name}
             </p>
-            <p className="text-sm text-slate-500 dark:text-slate-400">{user.email}</p>
+            <p className="text-sm text-muted">{user.email}</p>
           </div>
         </div>
         <dl className="mt-6 grid gap-4 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2 dark:border-slate-700">
           <div>
-            <dt className="text-slate-500 dark:text-slate-400">E-mail confirmado</dt>
+            <dt className="text-muted">E-mail confirmado</dt>
             <dd className="mt-0.5 text-slate-700 dark:text-slate-200">
               {user.emailVerified ? 'Sim' : 'Não'}
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500 dark:text-slate-400">Conta criada em</dt>
+            <dt className="text-muted">Conta criada em</dt>
             <dd className="mt-0.5 text-slate-700 dark:text-slate-200">
               {formatDateLong(user.createdAt)}
             </dd>

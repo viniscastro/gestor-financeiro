@@ -83,7 +83,7 @@ export default function AdminUsers() {
   if (loading) {
     return (
       <div className="flex items-center justify-center rounded-xl bg-slate-200 p-8 dark:bg-slate-700">
-        <LoaderCircle className="h-6 w-6 animate-spin text-slate-500 dark:text-slate-400" />
+        <LoaderCircle className="h-6 w-6 animate-spin text-muted" />
       </div>
     )
   }
@@ -104,9 +104,9 @@ export default function AdminUsers() {
           </div>
         </div>
 
-        <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
+        <div className="divide-y divide-border">
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 p-8 text-slate-500 dark:text-slate-400">
+            <div className="flex flex-col items-center gap-2 p-8 text-muted">
               <Users className="h-8 w-8" />
               <p className="text-sm">Nenhum usuário encontrado.</p>
             </div>
@@ -114,10 +114,10 @@ export default function AdminUsers() {
             filtered.map((u) => (
               <div key={u.id} className="flex items-center gap-4 p-4">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                  <p className="truncate text-sm font-medium text-foreground">
                     {u.name}
                   </p>
-                  <p className="truncate text-xs text-slate-500 dark:text-slate-400">{u.email}</p>
+                  <p className="truncate text-xs text-muted">{u.email}</p>
                   <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                     {u._count.transactions} transações · {u._count.accounts} contas ·{' '}
                     {new Date(u.createdAt).toLocaleDateString('pt-BR')}

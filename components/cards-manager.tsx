@@ -3,15 +3,22 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   Check,
+  ChevronDown,
   CreditCard,
+  FileText,
   GripVertical,
   LoaderCircle,
   Pencil,
   Plus,
+  Receipt,
   Trash2,
   Upload,
-  ChevronDown,
 } from '@/components/icons'
+import CategoryIcon from '@/components/category-icon'
+import { PageHeader } from '@/components/ui/page-header'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { EmptyState } from '@/components/ui/empty-state'
 import jsPDF from 'jspdf'
 import autoTable, { type CellInput } from 'jspdf-autotable'
 import Modal from '@/components/modal'
@@ -57,6 +64,19 @@ function formatDDMMYYYY(dateStr: string): string {
   const dd = String(d.getDate()).padStart(2, '0')
   const mm = String(d.getMonth() + 1).padStart(2, '0')
   return `${dd}/${mm}/${d.getFullYear()}`
+}
+
+
+// Escurece (amt < 0) ou clareia (amt > 0) uma cor hex, para o gradiente do cartão.
+function shade(hex: string, amt: number) {
+  const h = hex.replace('#', '')
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.padEnd(6, '0').slice(0, 6)
+  const n = parseInt(full, 16)
+  if (Number.isNaN(n)) return hex
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) =>
+    Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt)
+  )
+  return `#${ch.map((v) => v.toString(16).padStart(2, '0')).join('')}`
 }
 
 export default function CardsManager() {
@@ -118,7 +138,7 @@ export default function CardsManager() {
   const categoryOptions = flattenCategories(expenseCategories)
 
   const inputClass =
-    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500'
+    'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-card outline-none transition placeholder:text-slate-400 hover:border-border-strong focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-900 dark:placeholder:text-slate-500'
 
   async function reload() {
     try {
@@ -568,38 +588,44 @@ export default function CardsManager() {
   if (loading) {
     return (
       <div className="flex items-center justify-center rounded-xl bg-slate-200 p-12 dark:bg-slate-700">
-        <LoaderCircle className="h-6 w-6 animate-spin text-slate-500 dark:text-slate-400" />
+        <LoaderCircle className="h-6 w-6 animate-spin text-muted" />
       </div>
     )
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Gerencie seus cartões de crédito, faturas e importe extratos.
-        </p>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-brand-500"
-        >
-          <Plus className="h-4 w-4" />
-          Novo cartão
-        </button>
-      </div>
+      <PageHeader
+        title="Cartões"
+        description="Limites, faturas e importação de extratos"
+        actions={
+          <Button onClick={openCreate}>
+            <Plus aria-hidden="true" weight="bold" className="h-4 w-4" />
+            Novo cartão
+          </Button>
+        }
+      />
 
       {error && (
-        <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">{error}</p>
       )}
 
       {cards.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 p-12 text-slate-500 dark:text-slate-400 dark:border-slate-700">
-          <CreditCard className="h-10 w-10" />
-          <p className="text-sm">Nenhum cartão cadastrado ainda.</p>
+        <div className="surface">
+          <EmptyState
+            icon={<CreditCard />}
+            title="Nenhum cartão cadastrado"
+            description="Cadastre um cartão para acompanhar limite e faturas."
+            action={
+              <Button variant="secondary" size="sm" onClick={openCreate}>
+                <Plus aria-hidden="true" weight="bold" className="h-3.5 w-3.5" />
+                Novo cartão
+              </Button>
+            }
+          />
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {cards.map((card, index) => {
             const isOpen = expanded === card.id
             const tx = cardTx[card.id] ?? []
@@ -612,6 +638,8 @@ export default function CardsManager() {
               ? cardStatements.find((s) => s.monthKey === activeMonth)?.totalAmount ?? 0
               : cardStatements.filter((s) => s.status !== 'PAID').reduce((sum, s) => sum + s.totalAmount, 0)
             const spentPct = card.creditLimit > 0 ? Math.min(100, Math.round((spent / card.creditLimit) * 100)) : 0
+            const available = Math.max(0, card.creditLimit - spent)
+            const overdueCount = cardStatements.filter(isOverdue).length
             return (
               <div
                 key={card.id}
@@ -621,262 +649,342 @@ export default function CardsManager() {
                 onDragEnter={() => handleDragEnter(index)}
                 onDragEnd={handleDragEnd}
                 onDragOver={handleDragOver}
-                className={`overflow-hidden rounded-2xl border bg-white shadow-sm dark:bg-slate-800 transition ${
-                  dragOverIndex === index
-                    ? 'border-t-2 border-t-brand-500'
-                    : 'border-slate-200 dark:border-slate-700'
+                className={`surface overflow-clip transition ${
+                  dragOverIndex === index ? 'ring-2 ring-brand-500' : ''
                 }`}
               >
-                <div className="flex items-center gap-4 p-4">
-                  <div
-                    data-touch-grip
-                    className="flex h-10 w-10 shrink-0 cursor-grab touch-none items-center justify-center text-slate-300 transition hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400"
-                    title="Arrastar para reordenar"
-                  >
-                    <GripVertical aria-hidden="true" className="h-5 w-5" />
-                  </div>
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: card.color }}>
-                    <CreditCard className="h-5 w-5 text-white" />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => toggleExpand(card.id)}
-                    className="min-w-0 flex-1 text-left"
-                  >
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <p className="break-words font-semibold text-slate-900 dark:text-slate-100">
-                        {card.name}
-                      </p>
-                      {card.last4 && (
-                        <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold tracking-widest text-slate-600 dark:bg-slate-700 dark:text-slate-200">
-                          •••• {card.last4}
+                <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+                  <div className="flex items-center gap-3 sm:contents">
+                    <div
+                      data-touch-grip
+                      className="hidden h-10 w-5 shrink-0 cursor-grab touch-none items-center justify-center text-slate-300 transition hover:text-slate-500 sm:flex dark:text-slate-600 dark:hover:text-slate-400"
+                      title="Arrastar para reordenar"
+                    >
+                      <GripVertical aria-hidden="true" className="h-5 w-5" />
+                    </div>
+
+                    {/* Cartão "físico" na cor escolhida */}
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(card.id)}
+                      aria-label={`${isOpen ? 'Recolher' : 'Ver faturas de'} ${card.name}`}
+                      className="relative isolate flex h-[92px] w-[148px] shrink-0 flex-col justify-between overflow-hidden rounded-xl p-3 text-left text-white shadow-[0_10px_24px_-12px_rgb(0_0_0/0.5)] ring-1 ring-black/5 transition hover:-translate-y-0.5 sm:h-[108px] sm:w-[172px]"
+                      style={{ backgroundImage: `linear-gradient(135deg, ${card.color} 0%, ${shade(card.color, -0.45)} 100%)` }}
+                    >
+                      <span aria-hidden="true" className="absolute -right-6 -top-10 -z-10 h-28 w-28 rounded-full bg-white/15 blur-sm" />
+                      <span aria-hidden="true" className="absolute -bottom-12 -left-8 -z-10 h-28 w-28 rounded-full bg-black/15" />
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="truncate text-[11px] font-semibold tracking-wide text-white/90">{card.name}</span>
+                        <span aria-hidden="true" className="flex shrink-0 -space-x-1.5">
+                          <span className="h-4 w-4 rounded-full bg-white/70" />
+                          <span className="h-4 w-4 rounded-full bg-white/40" />
                         </span>
+                      </span>
+                      <span aria-hidden="true" className="h-5 w-7 rounded-[4px] bg-gradient-to-br from-amber-200 to-amber-400 opacity-90 shadow-inner" />
+                      <span className="font-mono text-[12px] tracking-[0.18em] text-white/90">
+                        •••• {card.last4 || '0000'}
+                      </span>
+                    </button>
+
+                    <div className="flex min-w-0 flex-1 items-start justify-between gap-2 sm:hidden">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-foreground">{card.name}</p>
+                        <p className="num text-xs text-muted">Limite {formatBRL(card.creditLimit)}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="hidden items-center gap-2 sm:flex">
+                      <p className="truncate text-base font-semibold text-foreground">{card.name}</p>
+                      {overdueCount > 0 && (
+                        <Badge tone="danger" dot>
+                          {overdueCount === 1 ? '1 fatura vencida' : `${overdueCount} faturas vencidas`}
+                        </Badge>
                       )}
                     </div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
-                      <span>Limite {formatBRL(card.creditLimit)}</span>
+                    <div className="mt-0.5 hidden flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted sm:flex">
                       <span>Fecha dia {card.closingDay}</span>
+                      <span aria-hidden="true">•</span>
                       <span>Vence dia {card.dueDay}</span>
                     </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleExpand(card.id)}
-                    className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-700"
-                    aria-label={isOpen ? 'Recolher' : 'Expandir'}
-                    title={isOpen ? 'Recolher' : 'Expandir'}
-                  >
-                    <ChevronDown className={`h-5 w-5 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openEdit(card)}
-                    className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700"
-                    title="Editar"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmCard(card)}
-                    className="rounded-lg p-2 text-slate-500 transition hover:bg-rose-500 hover:text-white dark:text-slate-400"
-                    title="Excluir"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
 
-                <div className="border-t border-slate-100 px-4 py-3 dark:border-slate-700/50">
-                  <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-600 dark:text-slate-300">
-                      {activeMonth ? `Gasto em ${monthLabel(activeMonth)}:` : 'Gasto total (faturas em aberto):'} {formatBRL(spent)}
-                    </span>
-                    <span className="text-slate-500 dark:text-slate-400">{spentPct}% do limite</span>
+                    <div className="mt-3">
+                      <div className="mb-1.5 flex items-end justify-between gap-3 text-xs">
+                        <span className="text-muted">
+                          {activeMonth ? `Fatura de ${monthLabel(activeMonth)}` : 'Em aberto'}
+                          <span className="num ml-1.5 text-sm font-semibold text-foreground">{formatBRL(spent)}</span>
+                        </span>
+                        <span className="num text-muted">
+                          Disponível <span className="font-semibold text-foreground">{formatBRL(available)}</span>
+                        </span>
+                      </div>
+                      <div
+                        className="h-2 w-full overflow-hidden rounded-full bg-surface-2"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={spentPct}
+                        aria-label={`${spentPct}% do limite usado`}
+                      >
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{ width: `${spentPct}%`, backgroundColor: spentPct >= 90 ? '#f43f5e' : card.color }}
+                        />
+                      </div>
+                      <p className="num mt-1 text-[11px] text-muted">
+                        {spentPct}% de {formatBRL(card.creditLimit)}
+                      </p>
+                    </div>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{ width: `${spentPct}%`, backgroundColor: card.color }}
-                    />
+
+                  <div className="flex shrink-0 items-center gap-1 self-end sm:self-center">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(card)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-foreground"
+                      aria-label={`Editar ${card.name}`}
+                      title="Editar"
+                    >
+                      <Pencil aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmCard(card)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                      aria-label={`Excluir ${card.name}`}
+                      title="Excluir"
+                    >
+                      <Trash2 aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                    <Button
+                      variant={isOpen ? 'subtle' : 'secondary'}
+                      size="sm"
+                      onClick={() => toggleExpand(card.id)}
+                      aria-expanded={isOpen}
+                    >
+                      Faturas
+                      <ChevronDown aria-hidden="true" weight="bold" className={`h-3.5 w-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    </Button>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
-                    Usado {formatBRL(spent)} de {formatBRL(card.creditLimit)}
-                  </p>
                 </div>
 
                 {isOpen && (
-                  <div className="border-t border-slate-100 p-4 dark:border-slate-700">
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap gap-1.5">
-                        {cardStatements.map((s) => {
-                          const isSel = activeMonth === s.monthKey
-                          return (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => changeMonth(card.id, s.monthKey)}
-                              aria-pressed={isSel}
-                              style={isSel ? { backgroundColor: card.color } : undefined}
-                              className={`flex flex-col items-start rounded-lg border px-3 py-1.5 text-left transition ${
-                                isSel
-                                  ? 'border-transparent shadow-md'
-                                  : 'border-slate-200 hover:border-transparent hover:shadow-md dark:border-slate-700'
-                              }`}
-                            >
-                              <span className={`flex items-center gap-1.5 text-xs font-semibold ${isSel ? 'text-white' : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'}`}>
-                                {monthLabel(s.monthKey)}
-                                {s.status === 'PAID' && (
-                                  <span className="rounded bg-black/25 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                                    Paga
-                                  </span>
-                                )}
-                                {isOverdue(s) && (
-                                  <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                                    Vencida
-                                  </span>
-                                )}
-                              </span>
-                              <span className={`text-[11px] font-medium ${isSel ? 'text-white/85' : 'text-slate-500 dark:text-slate-400'}`}>
-                                {formatBRL(s.totalAmount)}
-                              </span>
-                            </button>
-                          )
-                        })}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAddCardId(card.id)
-                            setAddDesc('')
-                            setAddAmount('')
-                            setAddDate(todayLocalISO())
-                            setAddCategory('')
-                            setAddInstallments('')
-                            setAddOpen(true)
-                          }}
-                          className="rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-500"
-                        >
-                          <Plus className="mr-1 inline h-3.5 w-3.5" />
-                          Compra avulsa
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => printStatementPdf(card, activeMonth, tx)}
-                          disabled={!activeMonth || tx.length === 0}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
-                          title={activeMonth ? 'Exportar esta fatura em PDF' : 'Selecione um mês para exportar a fatura'}
-                        >
-                          <Upload className="h-3.5 w-3.5" />
-                          PDF
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setImportCardId(card.id)
-                            setImportCategory('')
-                            setImportOpen(true)
-                          }}
-                          className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
-                        >
-                          <Upload className="h-3.5 w-3.5" />
-                          Importar CSV/OFX
-                        </button>
-                      </div>
+                  <div className="border-t border-border">
+                    <div
+                      role="tablist"
+                      aria-label={`Faturas de ${card.name}`}
+                      className="flex gap-1 overflow-x-auto border-b border-border bg-surface-2/50 px-2 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      {cardStatements.map((s) => {
+                        const isSel = activeMonth === s.monthKey
+                        const overdue = isOverdue(s)
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSel}
+                            onClick={() => changeMonth(card.id, s.monthKey)}
+                            className={`relative flex min-w-[120px] shrink-0 flex-col items-start gap-0.5 rounded-t-lg px-3 pb-2.5 pt-2 text-left transition ${
+                              isSel ? 'bg-surface shadow-card' : 'hover:bg-surface/60'
+                            }`}
+                          >
+                            {isSel && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-x-3 bottom-0 h-0.5 rounded-full"
+                                style={{ backgroundColor: card.color }}
+                              />
+                            )}
+                            <span className="flex items-center gap-1.5 text-xs font-semibold capitalize text-foreground">
+                              {monthLabel(s.monthKey)}
+                              {s.status === 'PAID' ? (
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Paga" />
+                              ) : overdue ? (
+                                <span className="h-1.5 w-1.5 rounded-full bg-rose-500" title="Vencida" />
+                              ) : null}
+                            </span>
+                            <span className={`num text-[11px] ${isSel ? 'font-semibold text-foreground' : 'text-muted'}`}>
+                              {formatBRL(s.totalAmount)}
+                            </span>
+                          </button>
+                        )
+                      })}
                     </div>
 
-                    {(() => {
-                      const ms = cardStatements.find((s) => s.monthKey === activeMonth)
-                      if (!ms) return null
-                      const paid = ms.status === 'PAID'
-                      const canPay = canPayStatement(ms)
-                      return (
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                          {paid ? (
-                            <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                              Fatura deste mês já foi <span className="font-bold">paga</span>
-                            </span>
-                          ) : (
-                            <span
-                              className={`text-xs ${
-                                isOverdue(ms) ? 'font-semibold text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'
-                              }`}
+                    <div className="p-4 sm:p-5">
+                      {(() => {
+                        const ms = cardStatements.find((s) => s.monthKey === activeMonth)
+                        if (!ms) return null
+                        const paid = ms.status === 'PAID'
+                        const overdue = isOverdue(ms)
+                        const canPay = canPayStatement(ms)
+                        return (
+                          <div className="mb-4 flex flex-col gap-3 rounded-xl border border-border bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                              <div>
+                                <p className="text-xs text-muted">Total da fatura</p>
+                                <p className="num text-xl font-semibold tracking-tight text-foreground">
+                                  {formatBRL(ms.totalAmount)}
+                                </p>
+                              </div>
+                              <div className="h-9 w-px bg-border" aria-hidden="true" />
+                              <div>
+                                <p className="text-xs text-muted">{overdue ? 'Venceu em' : 'Vencimento'}</p>
+                                <p className={`num text-sm font-semibold ${overdue ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'}`}>
+                                  {formatDDMMYYYY(ms.dueDate)}
+                                </p>
+                              </div>
+                              <div className="ml-1">
+                                {paid ? (
+                                  <Badge tone="success" dot>Paga</Badge>
+                                ) : overdue ? (
+                                  <Badge tone="danger" dot>Vencida</Badge>
+                                ) : (
+                                  <Badge tone="neutral">Em aberto</Badge>
+                                )}
+                              </div>
+                            </div>
+                            <Button
+                              disabled={paid || !canPay}
+                              onClick={() => openPay(ms)}
+                              title={
+                                canPay && !paid
+                                  ? 'Marcar fatura como paga'
+                                  : 'Disponível para faturas abertas, com valor, a partir de 7 dias antes do vencimento'
+                              }
                             >
-                              {monthLabel(ms.monthKey)} · {isOverdue(ms) ? 'Venceu' : 'Vence'} {formatDDMMYYYY(ms.dueDate)}
-                              {isOverdue(ms) ? ' · em aberto' : ''}
-                            </span>
-                          )}
-                          <button
-                            type="button"
-                            disabled={paid || !canPay}
-                            onClick={() => openPay(ms)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-50"
-                            title={
-                              canPay && !paid
-                                ? 'Marcar fatura como paga'
-                                : 'Disponível para faturas abertas, com valor, a partir de 7 dias antes do vencimento'
-                            }
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            Marcar como paga
-                          </button>
-                        </div>
-                      )
-                    })()}
+                              <Check aria-hidden="true" weight="bold" className="h-4 w-4" />
+                              {paid ? 'Fatura paga' : 'Marcar como paga'}
+                            </Button>
+                          </div>
+                        )
+                      })()}
 
-                    {!activeMonth ? (
-                      <p className="py-6 text-center text-sm text-slate-400">
-                        Selecione um mês acima para ver as compras da fatura.
-                      </p>
-                    ) : tx.length === 0 ? (
-                      <p className="py-6 text-center text-sm text-slate-400">
-                        Nenhuma compra neste mês. Adicione uma compra ou importe o extrato.
-                      </p>
-                    ) : (
-                      <ul className="divide-y divide-slate-100 dark:divide-slate-700/50">
-                        {tx.map((t) => (
-                          <li key={t.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                            <div className="min-w-0">
-                              <p className="truncate font-medium text-slate-900 dark:text-slate-100">{t.description}</p>
-                              <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                                {formatDDMMYYYY(t.date.slice(0, 10))}{t.categoryName ? ` · ${t.categoryName}` : ''}
-                              </p>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-1">
-                              <span
-                                className={`font-semibold ${
-                                  t.transactionType === 'INCOME'
-                                    ? 'text-emerald-600 dark:text-emerald-400'
-                                    : 'text-rose-600 dark:text-rose-400'
-                                }`}
-                              >
-                                {t.transactionType === 'INCOME' ? '+' : '-'} {formatBRL(t.amount)}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => openEditTx(t)}
-                                className="rounded p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-700"
-                                title="Editar compra"
-                              >
-                                <Pencil className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-foreground">
+                          {activeMonth ? 'Compras da fatura' : 'Faturas'}
+                          {activeMonth && tx.length > 0 && <span className="num ml-2 font-normal text-muted">{tx.length}</span>}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setImportCardId(card.id)
+                              setImportCategory('')
+                              setImportOpen(true)
+                            }}
+                          >
+                            <Upload aria-hidden="true" className="h-3.5 w-3.5" />
+                            Importar CSV/OFX
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => printStatementPdf(card, activeMonth, tx)}
+                            disabled={!activeMonth || tx.length === 0}
+                            title={activeMonth ? 'Exportar esta fatura em PDF' : 'Selecione um mês para exportar a fatura'}
+                          >
+                            <FileText aria-hidden="true" className="h-3.5 w-3.5" />
+                            PDF
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              setAddCardId(card.id)
+                              setAddDesc('')
+                              setAddAmount('')
+                              setAddDate(todayLocalISO())
+                              setAddCategory('')
+                              setAddInstallments('')
+                              setAddOpen(true)
+                            }}
+                          >
+                            <Plus aria-hidden="true" weight="bold" className="h-3.5 w-3.5" />
+                            Compra avulsa
+                          </Button>
+                        </div>
+                      </div>
+
+                      {!activeMonth ? (
+                        <EmptyState
+                          className="py-8"
+                          icon={<Receipt />}
+                          title="Escolha uma fatura"
+                          description="Selecione um mês nas abas acima para ver as compras."
+                        />
+                      ) : tx.length === 0 ? (
+                        <EmptyState
+                          className="py-8"
+                          icon={<Receipt />}
+                          title="Nenhuma compra nesta fatura"
+                          description="Adicione uma compra avulsa ou importe o extrato do cartão."
+                        />
+                      ) : (
+                        <ul className="divide-y divide-border rounded-xl border border-border">
+                          {tx.map((t) => {
+                            const isIncome = t.transactionType === 'INCOME'
+                            const color = t.categoryColor
+                            return (
+                              <li key={t.id} className="group flex items-center gap-3 px-3 py-2.5 text-sm sm:px-4">
+                                <span
+                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${color ? '' : 'bg-surface-2 text-muted'}`}
+                                  style={color ? { backgroundColor: `${color}1f`, color } : undefined}
+                                >
+                                  <CategoryIcon icon={t.categoryIcon ?? undefined} className="h-4 w-4" />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate font-medium text-foreground">
+                                    {t.description}
+                                    {t.installmentCurrent && t.installmentTotal ? (
+                                      <span className="num ml-2 text-xs font-normal text-muted">
+                                        {t.installmentCurrent}/{t.installmentTotal}
+                                      </span>
+                                    ) : null}
+                                  </p>
+                                  <p className="truncate text-xs text-muted">
+                                    {formatDDMMYYYY(t.date.slice(0, 10))}
+                                    {t.categoryName ? ` · ${t.categoryName}` : ''}
+                                    {isIncome ? ' · estorno' : ''}
+                                  </p>
+                                </div>
+                                <span
+                                  className={`num shrink-0 font-semibold ${
+                                    isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'
+                                  }`}
+                                >
+                                  {isIncome ? '+' : '−'} {formatBRL(t.amount)}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => openEditTx(t)}
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-foreground sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+                                  aria-label={`Editar ${t.description}`}
+                                  title="Editar compra"
+                                >
+                                  <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                                </button>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
             )
           })}
         </div>
+
       )}
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Editar cartão' : 'Novo cartão'}>
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-[13px] font-medium text-foreground">
               Nome <span className="text-rose-500">*</span>
             </label>
             <input
@@ -890,13 +998,13 @@ export default function CardsManager() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                 Limite (R$) <span className="text-rose-500">*</span>
               </label>
               <CurrencyInput value={form.creditLimit} onChange={(v) => setForm({ ...form, creditLimit: v })} className={inputClass} />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                 Final (últimos 4)
               </label>
               <input
@@ -911,7 +1019,7 @@ export default function CardsManager() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                 Dia de fechamento <span className="text-rose-500">*</span>
               </label>
               <input
@@ -925,7 +1033,7 @@ export default function CardsManager() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                 Dia de vencimento <span className="text-rose-500">*</span>
               </label>
               <input
@@ -941,12 +1049,12 @@ export default function CardsManager() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Cor</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-foreground">Cor</label>
             <ColorPicker value={form.color} onChange={(c) => setForm({ ...form, color: c })} />
           </div>
 
           {formError && (
-            <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
               {formError}
             </p>
           )}
@@ -954,7 +1062,7 @@ export default function CardsManager() {
           <button
             type="submit"
             disabled={saving}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:opacity-60"
           >
             {saving && <LoaderCircle className="h-4 w-4 animate-spin" />}
             {editing ? 'Salvar alterações' : 'Criar cartão'}
@@ -965,7 +1073,7 @@ export default function CardsManager() {
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Adicionar compra no cartão">
         <form onSubmit={handleAddPurchase} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-[13px] font-medium text-foreground">
               Descrição <span className="text-rose-500">*</span>
             </label>
             <input
@@ -977,20 +1085,20 @@ export default function CardsManager() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                 Valor (R$) <span className="text-rose-500">*</span>
               </label>
               <CurrencyInput value={addAmount} onChange={setAddAmount} className={inputClass} />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                 Data <span className="text-rose-500">*</span>
               </label>
               <DatePicker value={addDate} onChange={setAddDate} required />
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Categoria</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-foreground">Categoria</label>
             <Select
               value={addCategory}
               onChange={setAddCategory}
@@ -998,7 +1106,7 @@ export default function CardsManager() {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-[13px] font-medium text-foreground">
               Número de parcelas <span className="text-rose-500">*</span>
             </label>
             <input
@@ -1018,7 +1126,7 @@ export default function CardsManager() {
           <button
             type="submit"
             disabled={addSaving}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:opacity-60"
           >
             {addSaving && <LoaderCircle className="h-4 w-4 animate-spin" />}
             Adicionar compra
@@ -1029,7 +1137,7 @@ export default function CardsManager() {
       <Modal open={!!editTx} onClose={() => setEditTx(null)} title="Editar compra">
         <form onSubmit={handleEditTx} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-[13px] font-medium text-foreground">
               Descrição <span className="text-rose-500">*</span>
             </label>
             <input
@@ -1041,20 +1149,20 @@ export default function CardsManager() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                 Valor (R$) <span className="text-rose-500">*</span>
               </label>
               <CurrencyInput value={editAmount} onChange={setEditAmount} className={inputClass} />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                 Data <span className="text-rose-500">*</span>
               </label>
               <DatePicker value={editDate} onChange={setEditDate} required />
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Categoria</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-foreground">Categoria</label>
             <Select
               value={editCategory}
               onChange={setEditCategory}
@@ -1064,7 +1172,7 @@ export default function CardsManager() {
           <button
             type="submit"
             disabled={editSaving}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:opacity-60"
           >
             {editSaving && <LoaderCircle className="h-4 w-4 animate-spin" />}
             Salvar alterações
@@ -1076,7 +1184,7 @@ export default function CardsManager() {
         {parsedPreview ? (
           <div className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Categoria padrão</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">Categoria padrão</label>
               <Select
                 value={importCategory}
                 onChange={setImportCategory}
@@ -1084,7 +1192,7 @@ export default function CardsManager() {
               />
             </div>
             <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/50">
-              <span className="text-slate-500 dark:text-slate-400">
+              <span className="text-muted">
                 Marque o que deve ser <strong>abatido da fatura</strong>. Saídas somam ao total e
                 entradas subtraem. Desmarcado é registrado como entrada sem vínculo com a fatura.
               </span>
@@ -1113,10 +1221,10 @@ export default function CardsManager() {
                       className="h-4 w-4 shrink-0 rounded border-slate-300 accent-brand-600"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                      <p className="truncate text-sm font-medium text-foreground">
                         {t.description}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{formatDDMMYYYY(t.date)}</p>
+                      <p className="text-xs text-muted">{formatDDMMYYYY(t.date)}</p>
                     </div>
                     <span
                       className={`shrink-0 text-sm font-semibold ${
@@ -1136,7 +1244,7 @@ export default function CardsManager() {
                 type="button"
                 onClick={() => { setParsedPreview(null); setPreviewSelected(new Set()) }}
                 disabled={importSaving}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground shadow-card transition hover:border-border-strong hover:bg-surface-2"
               >
                 Trocar arquivo
               </button>
@@ -1144,7 +1252,7 @@ export default function CardsManager() {
                 type="button"
                 onClick={confirmImport}
                 disabled={importSaving}
-                className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {importSaving ? (
                   <><LoaderCircle className="h-4 w-4 animate-spin" /> Importando...</>
@@ -1157,14 +1265,14 @@ export default function CardsManager() {
         ) : (
           <div className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Categoria padrão</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">Categoria padrão</label>
               <Select
                 value={importCategory}
                 onChange={setImportCategory}
                 options={[{ value: '', label: 'Sem categoria' }, ...categoryOptions]}
               />
             </div>
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-slate-500 dark:text-slate-400 transition hover:border-brand-500 hover:bg-brand-50 dark:border-slate-600 dark:bg-slate-900/50 dark:hover:border-brand-500">
+            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-muted transition hover:border-brand-500 hover:bg-brand-50 dark:border-slate-600 dark:bg-slate-900/50 dark:hover:border-brand-500">
               <Upload className="h-8 w-8" />
               <span className="text-sm font-medium">Selecione o extrato (CSV ou OFX)</span>
               <span className="text-xs">Importado direto do seu banco/cartão</span>
@@ -1180,7 +1288,7 @@ export default function CardsManager() {
               />
             </label>
             {importSaving && (
-              <p className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+              <p className="flex items-center gap-2 text-sm text-muted">
                 <LoaderCircle className="h-4 w-4 animate-spin" /> Importando...
               </p>
             )}
@@ -1202,7 +1310,7 @@ export default function CardsManager() {
             </p>
           )}
           <div>
-            <label htmlFor="pay-account" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="pay-account" className="mb-1.5 block text-[13px] font-medium text-foreground">
               Conta para débito <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
             </label>
             <Select
@@ -1218,14 +1326,14 @@ export default function CardsManager() {
             <button
               type="button"
               onClick={() => setPayStmt(null)}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground shadow-card transition hover:bg-surface-2"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={!payAccId || paySaving}
-              className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-lg px-4 py-2 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:cursor-not-allowed disabled:opacity-60"
             >
               {paySaving && <LoaderCircle className="h-4 w-4 animate-spin" />}
               Confirmar pagamento

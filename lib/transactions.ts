@@ -40,7 +40,7 @@ type TransactionWithRelations = {
   installmentTotal: number | null
   account: { name: string; color: string } | null
   creditCard?: { name: string } | null
-  category: { id: string; name: string; color: string } | null
+  category: { id: string; name: string; color: string; icon?: string } | null
 }
 
 export function toTransactionDto(t: TransactionWithRelations): TransactionDto {
@@ -58,6 +58,7 @@ export function toTransactionDto(t: TransactionWithRelations): TransactionDto {
     categoryId: t.category?.id ?? null,
     categoryName: t.category?.name ?? null,
     categoryColor: t.category?.color ?? null,
+    categoryIcon: t.category?.icon ?? null,
     transferGroupId: t.transferGroupId,
     recurringId: t.recurringId,
     occurrenceMonth: t.occurrenceMonth,

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { auth } from '@/lib/auth'
+import { getExistingSessionUserId } from '@/lib/session'
 import AuthForm from '@/components/auth-form'
 import ThemeToggle from '@/components/theme-toggle'
 
@@ -10,8 +10,7 @@ type Props = {
 }
 
 export default async function LoginPage({ searchParams }: Props) {
-  const session = await auth()
-  if (session?.user?.id) redirect('/dashboard')
+  if (await getExistingSessionUserId()) redirect('/dashboard')
 
   const params = await searchParams
   const mode = Array.isArray(params?.mode) ? params.mode[0] : params?.mode

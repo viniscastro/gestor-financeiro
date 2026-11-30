@@ -16,7 +16,7 @@ type ComparisonItem = {
 }
 
 const inputClass =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'
+  'h-10 rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-card outline-none transition hover:border-border-strong focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:bg-slate-900'
 
 function getDefaultRanges() {
   const now = new Date()
@@ -60,20 +60,22 @@ export default function CategoryComparison() {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
+    <div className="surface p-5">
       <div className="mb-4 flex items-center gap-2">
-        <ArrowRightLeft aria-hidden="true" className="h-5 w-5 text-brand-600 dark:text-brand-400" />
-        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-2 text-muted">
+          <ArrowRightLeft aria-hidden="true" className="h-4 w-4" />
+        </span>
+        <h2 className="text-base font-semibold text-foreground">
           Comparativo de categorias
         </h2>
       </div>
-      <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mb-4 text-xs text-muted">
         Compare os gastos entre dois períodos diferentes
       </p>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <fieldset className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
-          <legend className="px-1 text-xs font-medium text-slate-500 dark:text-slate-400">Período 1</legend>
+        <fieldset className="rounded-xl border border-border bg-surface-2/50 p-3">
+          <legend className="px-1 text-xs font-medium text-muted">Período 1</legend>
           <div className="flex gap-2">
             <input
               type="date"
@@ -89,8 +91,8 @@ export default function CategoryComparison() {
             />
           </div>
         </fieldset>
-        <fieldset className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
-          <legend className="px-1 text-xs font-medium text-slate-500 dark:text-slate-400">Período 2</legend>
+        <fieldset className="rounded-xl border border-border bg-surface-2/50 p-3">
+          <legend className="px-1 text-xs font-medium text-muted">Período 2</legend>
           <div className="flex gap-2">
             <input
               type="date"
@@ -112,7 +114,7 @@ export default function CategoryComparison() {
         type="button"
         onClick={fetchData}
         disabled={loading}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 sm:ml-auto sm:w-fit text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading && <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />}
         Comparar
@@ -125,14 +127,14 @@ export default function CategoryComparison() {
       )}
 
       {data && data.comparison.length === 0 && (
-        <p className="mt-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-4 py-8 text-center text-sm text-muted">
           Nenhum gasto encontrado nos períodos selecionados.
         </p>
       )}
 
       {data && data.comparison.length > 0 && (
         <div className="mt-4">
-          <div className="mb-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <div className="mb-3 flex items-center justify-between text-xs text-muted">
             <span>Total Período 1: <span className="font-medium text-slate-700 dark:text-slate-300">{formatBRL(data.total1)}</span></span>
             <span>Total Período 2: <span className="font-medium text-slate-700 dark:text-slate-300">{formatBRL(data.total2)}</span></span>
           </div>
@@ -145,7 +147,7 @@ export default function CategoryComparison() {
               return (
                 <li
                   key={item.categoryId}
-                  className="rounded-lg border border-slate-200 p-3 dark:border-slate-700"
+                  className="rounded-xl border border-border bg-surface-2/50 p-3"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -153,7 +155,7 @@ export default function CategoryComparison() {
                         className="h-3 w-3 shrink-0 rounded-full"
                         style={{ backgroundColor: item.color }}
                       />
-                      <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                      <span className="text-sm font-medium text-foreground">
                         {item.name}
                       </span>
                     </div>
@@ -173,11 +175,11 @@ export default function CategoryComparison() {
 
                   <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">{formatBRL(item.amount1)}</span>
+                      <span className="text-muted">{formatBRL(item.amount1)}</span>
                       <span className="text-slate-400">{item.pct1.toFixed(0)}%</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">{formatBRL(item.amount2)}</span>
+                      <span className="text-muted">{formatBRL(item.amount2)}</span>
                       <span className="text-slate-400">{item.pct2.toFixed(0)}%</span>
                     </div>
                   </div>

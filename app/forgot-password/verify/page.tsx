@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { auth } from '@/lib/auth'
+import { getExistingSessionUserId } from '@/lib/session'
 import ForgotPasswordCodeForm from '@/components/forgot-password-code-form'
 
 export const dynamic = 'force-dynamic'
@@ -9,8 +9,7 @@ export default async function ForgotPasswordVerifyPage({
 }: {
   searchParams: Promise<{ email?: string | string[] }>
 }) {
-  const session = await auth()
-  if (session?.user?.id) redirect('/dashboard')
+  if (await getExistingSessionUserId()) redirect('/dashboard')
 
   const params = await searchParams
   const email = Array.isArray(params.email) ? params.email[0] : (params.email ?? '')

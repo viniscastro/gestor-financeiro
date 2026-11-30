@@ -53,7 +53,7 @@ export default function DeleteAccountForm({ email }: { email: string }) {
   }
 
   const inputClass =
-    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500'
+    'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-card outline-none transition placeholder:text-slate-400 hover:border-border-strong focus:border-rose-500 focus:ring-4 focus:ring-rose-500/15 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-900 dark:placeholder:text-slate-500'
 
   return (
     <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-6">
@@ -65,7 +65,7 @@ export default function DeleteAccountForm({ email }: { email: string }) {
           <h2 className="text-base font-semibold text-rose-600 dark:text-rose-400">
             Excluir conta
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-300">
+          <p className="text-xs text-muted">
             Remove sua conta ({email}) e todas as transações permanentemente.
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function DeleteAccountForm({ email }: { email: string }) {
           </label>
 
           {error && (
-            <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
               {error}
             </p>
           )}
@@ -116,7 +116,7 @@ export default function DeleteAccountForm({ email }: { email: string }) {
           <div>
             <label
               htmlFor="delete-code"
-              className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-[13px] font-medium text-foreground"
             >
               Código de confirmação <span className="text-rose-500">*</span>
             </label>
@@ -135,7 +135,7 @@ export default function DeleteAccountForm({ email }: { email: string }) {
           </div>
 
           {error && (
-            <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
               {error}
             </p>
           )}

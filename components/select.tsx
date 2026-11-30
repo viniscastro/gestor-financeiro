@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback, useId } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronDown } from '@/components/icons'
+import { Check, ChevronDown } from '@/components/icons'
 
 export type SelectOption = {
   value: string
@@ -202,11 +202,11 @@ export default function Select({
           disabled={disabled}
           onClick={() => (open ? close() : openDropdown())}
           onKeyDown={handleTriggerKeyDown}
-          className={`flex w-full items-center justify-between rounded-lg border bg-white px-3.5 py-2.5 text-left text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-900 ${
+          className={`flex h-10 w-full items-center justify-between rounded-lg border bg-surface px-3 text-left text-sm shadow-card outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-900 ${
             open
-              ? 'border-brand-500 ring-2 ring-brand-500/20'
-              : 'border-slate-300 dark:border-slate-700'
-          } ${selected ? 'text-slate-900 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}
+              ? 'border-brand-500 ring-4 ring-brand-500/15'
+              : 'border-border hover:border-border-strong'
+          } ${selected ? 'text-foreground' : 'text-muted'}`}
         >
           <span className="truncate">{selected?.label ?? placeholder}</span>
           <ChevronDown
@@ -230,7 +230,7 @@ export default function Select({
               width: pos.width,
               maxHeight: MAX_HEIGHT,
             }}
-            className="fixed z-[100] overflow-auto rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-800"
+            className="fixed z-[100] animate-pop-in overflow-auto rounded-xl border border-border bg-surface p-1 shadow-pop"
           >
             {options.map((opt) => {
               const isEnabled = !opt.disabled
@@ -247,19 +247,20 @@ export default function Select({
                   onClick={() => selectOption(opt)}
                   onKeyDown={(e) => handleOptionKeyDown(e, opt)}
                   onMouseEnter={() => isEnabled && setActiveIndex(optionIndex)}
-                  className={`flex w-full items-center px-3.5 py-2.5 text-left text-sm transition ${
-                    opt.value === value
-                      ? 'bg-brand-600 font-medium text-white'
-                      : opt.disabled
-                        ? 'cursor-not-allowed text-slate-300 dark:text-slate-600'
-                        : isActive
-                          ? 'bg-brand-50 text-brand-900 dark:bg-brand-900/30 dark:text-brand-100'
-                          : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700'
-                  }`}
-                  style={{ paddingLeft: `${14 + (opt.depth ?? 0) * 20}px` }}
+                  className={`flex w-full items-center rounded-md py-2 pr-2.5 text-left text-sm transition ${
+                    opt.disabled
+                      ? 'cursor-not-allowed text-slate-300 dark:text-slate-600'
+                      : isActive
+                        ? 'bg-surface-2 text-foreground'
+                        : 'text-foreground'
+                  } ${opt.value === value ? 'font-semibold' : ''}`}
+                  style={{ paddingLeft: `${10 + (opt.depth ?? 0) * 20}px` }}
                 >
                   {opt.depth ? <span className="mr-1.5 text-slate-400 dark:text-slate-500">└</span> : null}
-                  {opt.label}
+                  <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+                  {opt.value === value && (
+                    <Check aria-hidden="true" weight="bold" className="ml-2 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
+                  )}
                 </div>
               )
             })}
@@ -268,7 +269,7 @@ export default function Select({
                 role="option"
                 aria-selected={false}
                 aria-disabled="true"
-                className="border-t border-slate-100 px-3.5 py-2.5 text-sm text-slate-400 dark:border-slate-700 dark:text-slate-500"
+                className="mt-1 border-t border-border px-2.5 py-2 text-sm text-muted"
               >
                 {placeholder}
               </div>

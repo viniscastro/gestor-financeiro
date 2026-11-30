@@ -132,7 +132,7 @@ export default function DatePicker({ value, onChange, required, className }: Pro
           }}
           required={required}
           maxLength={10}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
+          className="h-10 w-full rounded-lg border border-border bg-surface px-3 pr-10 text-sm text-foreground shadow-card outline-none transition placeholder:text-slate-400 hover:border-border-strong focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:bg-slate-900 dark:placeholder:text-slate-500"
         />
         <button
           type="button"
@@ -142,7 +142,7 @@ export default function DatePicker({ value, onChange, required, className }: Pro
             setOpen((o) => !o)
           }}
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted transition hover:bg-surface-2 hover:text-foreground"
         >
           <CalendarIcon className="h-4 w-4" />
         </button>
@@ -156,7 +156,7 @@ export default function DatePicker({ value, onChange, required, className }: Pro
             aria-label="Selecionar data"
             style={pos ? { top: pos.top, left: pos.left, width: pos.width } : undefined}
             onMouseDown={(e) => e.preventDefault()}
-            className="fixed z-[60] max-h-[70vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-2xl dark:border-slate-700 dark:bg-slate-800"
+            className="fixed z-[60] max-h-[70vh] animate-pop-in overflow-y-auto rounded-xl border border-border bg-surface p-3 shadow-pop"
           >
             <DayPicker
               mode="single"
@@ -172,7 +172,7 @@ export default function DatePicker({ value, onChange, required, className }: Pro
                 months: 'flex flex-col',
                 month: 'w-full',
                 month_caption: 'flex h-10 items-center justify-between px-1 mb-2',
-                caption_label: 'text-sm font-semibold capitalize text-slate-900 dark:text-slate-100',
+                caption_label: 'text-sm font-semibold capitalize text-foreground',
                 nav: 'flex items-center gap-1',
                 button_previous:
                   'inline-flex items-center justify-center rounded-md p-1 text-slate-500 transition hover:bg-slate-100 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-700',
