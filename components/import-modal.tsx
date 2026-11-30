@@ -113,7 +113,7 @@ export default function ImportModal({ open, onClose, onSaved, accounts }: Props)
   return (
     <Modal open={open} onClose={handleClose} title="Importar extrato" wide>
       <div className="space-y-5">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-muted">
           Importe transacoes de extratos bancarios em CSV ou OFX.
         </p>
 
@@ -138,7 +138,7 @@ export default function ImportModal({ open, onClose, onSaved, accounts }: Props)
         </div>
 
         {error && (
-          <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+          <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
             {error}
           </p>
         )}
@@ -147,23 +147,23 @@ export default function ImportModal({ open, onClose, onSaved, accounts }: Props)
           <>
             <div className="flex flex-wrap gap-3">
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 dark:border-slate-700 dark:bg-slate-900">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Transacoes</p>
-                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{parsed.length}</p>
+                <p className="text-xs text-muted">Transacoes</p>
+                <p className="text-sm font-bold text-foreground">{parsed.length}</p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 dark:border-slate-700 dark:bg-slate-900">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Entradas</p>
-                <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{formatBRL(totalIncome)}</p>
+                <p className="text-xs text-muted">Entradas</p>
+                <p className="num text-sm font-bold text-emerald-600 dark:text-emerald-400">{formatBRL(totalIncome)}</p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 dark:border-slate-700 dark:bg-slate-900">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Saidas</p>
-                <p className="text-sm font-bold text-rose-600 dark:text-rose-400">{formatBRL(totalExpense)}</p>
+                <p className="text-xs text-muted">Saidas</p>
+                <p className="num text-sm font-bold text-rose-600 dark:text-rose-400">{formatBRL(totalExpense)}</p>
               </div>
             </div>
 
-            <div className="max-h-60 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <div className="max-h-60 overflow-y-auto rounded-xl border border-border">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 dark:border-slate-700 dark:bg-slate-900">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-muted dark:border-slate-700 dark:bg-slate-900">
                     <th className="px-3 py-2">Data</th>
                     <th className="px-3 py-2">Descricao</th>
                     <th className="px-3 py-2 text-right">Valor</th>
@@ -175,7 +175,7 @@ export default function ImportModal({ open, onClose, onSaved, accounts }: Props)
                       <td className="whitespace-nowrap px-3 py-1.5 text-slate-600 dark:text-slate-400">
                         {new Date(t.date + 'T12:00:00').toLocaleDateString('pt-BR')}
                       </td>
-                      <td className="truncate px-3 py-1.5 text-slate-900 dark:text-slate-100">{t.description}</td>
+                      <td className="truncate px-3 py-1.5 text-foreground">{t.description}</td>
                       <td className={`whitespace-nowrap px-3 py-1.5 text-right font-medium ${t.rawType === 'INCOME' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                         {t.rawType === 'INCOME' ? '+' : '-'}{formatBRL(t.amountCents)}
                       </td>
@@ -184,7 +184,7 @@ export default function ImportModal({ open, onClose, onSaved, accounts }: Props)
                 </tbody>
               </table>
               {parsed.length > 50 && (
-                <p className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">
+                <p className="px-3 py-2 text-xs text-muted">
                   ...e mais {parsed.length - 50} transacoes
                 </p>
               )}
@@ -207,7 +207,7 @@ export default function ImportModal({ open, onClose, onSaved, accounts }: Props)
               <button
                 type="button"
                 onClick={handleClose}
-                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground shadow-card transition hover:border-border-strong hover:bg-surface-2"
               >
                 Cancelar
               </button>
@@ -215,7 +215,7 @@ export default function ImportModal({ open, onClose, onSaved, accounts }: Props)
                 type="button"
                 onClick={handleImport}
                 disabled={importing || !accountId}
-                className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {importing ? (
                   <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />

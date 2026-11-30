@@ -1,19 +1,11 @@
 'use client'
 
-import { Download } from '@/components/icons'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { Download, PieChart as PieChartIcon } from '@/components/icons'
+import MonthlyTrendChart from '@/components/monthly-trend-chart'
+import { Card, CardHeader } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import { formatBRL } from '@/lib/format'
 import { exportStatsToExcel } from '@/lib/excel'
 
@@ -37,186 +29,140 @@ type Props = {
 }
 
 type TooltipEntry = {
-  dataKey?: string | number
   name?: string | number
   value?: string | number
-  color?: string
-  payload?: { color?: string; name?: string | number }
+  payload?: { color?: string }
 }
 
-function ChartTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean
-  payload?: TooltipEntry[]
-  label?: string | number
-}) {
-  if (!active || !payload?.length) return null
-  return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-xl dark:border-slate-700 dark:bg-slate-800">
-      <p className="mb-1 font-medium text-slate-700 dark:text-slate-300">{label}</p>
-      {payload.map((entry: TooltipEntry) => (
-        <p key={String(entry.dataKey)} style={{ color: entry.color }}>
-          {entry.name}: {formatBRL(Number(entry.value))}
-        </p>
-      ))}
-    </div>
-  )
-}
-
-function PieTooltip({
-  active,
-  payload,
-}: {
-  active?: boolean
-  payload?: TooltipEntry[]
-}) {
+function PieTooltip({ active, payload }: { active?: boolean; payload?: TooltipEntry[] }) {
   if (!active || !payload?.length) return null
   const entry = payload[0]
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-xl dark:border-slate-700 dark:bg-slate-800">
-      <p style={{ color: entry.payload?.color }}>{entry.name}</p>
-      <p className="text-slate-700 dark:text-slate-300">{formatBRL(Number(entry.value))}</p>
+    <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-pop">
+      <p className="flex items-center gap-1.5 text-muted">
+        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.payload?.color }} />
+        {entry.name}
+      </p>
+      <p className="num font-semibold text-foreground">{formatBRL(Number(entry.value))}</p>
     </div>
   )
 }
 
-const legendStyle = { color: 'var(--chart-axis)' }
+// Botão de exportação, usado no cabeçalho da página de estatísticas.
+export function StatsExportButton({ monthly, byCategory, totalExpense }: Props) {
+  const disabled = !monthly.some((m) => m.income > 0 || m.expense > 0) && byCategory.length === 0
+  return (
+    <Button
+      variant="secondary"
+      disabled={disabled}
+      onClick={() => exportStatsToExcel(monthly, byCategory, totalExpense)}
+    >
+      <Download aria-hidden="true" className="h-4 w-4" />
+      Exportar Excel
+    </Button>
+  )
+}
 
 export default function StatisticsCharts({ monthly, byCategory, totalExpense }: Props) {
-  const hasMonthly = monthly.some((m) => m.income > 0 || m.expense > 0)
   const hasCategories = byCategory.length > 0
+  const totalIncome = monthly.reduce((s, m) => s + m.income, 0)
+  const totalOut = monthly.reduce((s, m) => s + m.expense, 0)
+  const months = Math.max(1, monthly.length)
+  const savingsRate = totalIncome > 0 ? Math.round(((totalIncome - totalOut) / totalIncome) * 100) : null
 
-  function exportExcel() {
-    exportStatsToExcel(monthly, byCategory, totalExpense)
-  }
+  const kpis = [
+    { label: 'Entradas (6 meses)', value: formatBRL(totalIncome), tone: 'text-emerald-600 dark:text-emerald-400' },
+    { label: 'Saídas (6 meses)', value: formatBRL(totalOut), tone: 'text-foreground' },
+    { label: 'Média de saídas/mês', value: formatBRL(Math.round(totalOut / months)), tone: 'text-foreground' },
+    {
+      label: 'Taxa de poupança',
+      value: savingsRate === null ? '—' : `${savingsRate}%`,
+      tone:
+        savingsRate === null
+          ? 'text-muted'
+          : savingsRate >= 0
+            ? 'text-emerald-600 dark:text-emerald-400'
+            : 'text-rose-600 dark:text-rose-400',
+    },
+  ]
 
   return (
-    <>
-      <div className="mb-6 flex justify-end">
-        <button
-          type="button"
-          onClick={exportExcel}
-          disabled={!hasMonthly && !hasCategories}
-          className="flex items-center gap-2 rounded-lg bg-slate-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-700 dark:hover:bg-slate-600"
-        >
-          <Download aria-hidden="true" className="h-4 w-4" />
-          Exportar Excel
-        </button>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
-        <h2 className="mb-1 text-base font-semibold text-slate-900 dark:text-slate-50">
-          Entradas vs. Saídas
-        </h2>
-        <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Últimos 6 meses</p>
-        {hasMonthly ? (
-          <div
-            className="h-72"
-            role="img"
-            aria-label="Gráfico de barras comparando entradas e saídas nos últimos meses"
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={monthly} barGap={4}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                <XAxis
-                  dataKey="label"
-                  stroke="var(--chart-axis)"
-                  fontSize={12}
-                  tickLine={false}
-                />
-                <YAxis
-                  width={72}
-                  stroke="var(--chart-axis)"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(v: number) => `R$ ${(v / 100).toLocaleString('pt-BR')}`}
-                />
-                <Tooltip
-                  content={<ChartTooltip />}
-                  cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
-                />
-                <Legend wrapperStyle={legendStyle} />
-                <Bar dataKey="income" name="Entradas" fill="#10b981" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="expense" name="Saídas" fill="#f43f5e" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+    <div className="space-y-4">
+      {/* gap-px sobre fundo de borda desenha as divisórias da grade */}
+      <div className="surface grid grid-cols-2 gap-px overflow-clip bg-border lg:grid-cols-4">
+        {kpis.map((k) => (
+          <div key={k.label} className="bg-surface p-4 sm:p-5">
+            <p className="text-xs font-medium text-muted">{k.label}</p>
+            <p className={`num mt-1 truncate text-lg font-semibold tracking-tight sm:text-xl ${k.tone}`}>{k.value}</p>
           </div>
-        ) : (
-          <p className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">
-            Adicione transações para ver o gráfico mensal.
-          </p>
-        )}
+        ))}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
-        <h2 className="mb-1 text-base font-semibold text-slate-900 dark:text-slate-50">
-          Gastos por categoria
-        </h2>
-        <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-          {totalExpense > 0
-            ? `Total de saídas: ${formatBRL(totalExpense)}`
-            : 'Distribuição das suas saídas'}
-        </p>
-        {hasCategories ? (
-          <>
-            <div
-              className="h-64"
-              role="img"
-              aria-label="Gráfico de pizza mostrando distribuição de gastos por categoria"
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={byCategory}
-                    dataKey="amount"
-                    nameKey="label"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={55}
-                    outerRadius={90}
-                    paddingAngle={2}
-                  >
-                    {byCategory.map((entry) => (
-                      <Cell key={entry.category} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<PieTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
+      <div className="grid gap-4 xl:grid-cols-5">
+        <MonthlyTrendChart data={monthly} className="xl:col-span-3 xl:self-start" />
+
+        <Card className="xl:col-span-2">
+          <CardHeader
+            title="Gastos por categoria"
+            description={totalExpense > 0 ? 'Distribuição das saídas no período' : 'Distribuição das suas saídas'}
+          />
+          {hasCategories ? (
+            <div className="p-5 pt-2">
+              <div className="relative mx-auto h-56 w-56" role="img" aria-label="Gráfico de rosca com a distribuição de gastos por categoria">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={byCategory}
+                      dataKey="amount"
+                      nameKey="label"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={72}
+                      outerRadius={100}
+                      paddingAngle={2}
+                      cornerRadius={4}
+                      stroke="none"
+                    >
+                      {byCategory.map((entry) => (
+                        <Cell key={entry.category} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<PieTooltip />} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-xs text-muted">Total</span>
+                  <span className="num text-lg font-semibold tracking-tight text-foreground">{formatBRL(totalExpense)}</span>
+                </div>
+              </div>
+              <ul className="mt-5 space-y-3">
+                {byCategory.map((c) => {
+                  const pct = totalExpense > 0 ? (c.amount / totalExpense) * 100 : 0
+                  return (
+                    <li key={c.category}>
+                      <div className="flex items-center gap-2 text-sm">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: c.color }} />
+                        <span className="min-w-0 flex-1 truncate text-foreground">{c.label}</span>
+                        <span className="num w-10 text-right text-xs text-muted">{pct.toFixed(0)}%</span>
+                        <span className="num w-28 text-right font-semibold text-foreground">{formatBRL(c.amount)}</span>
+                      </div>
+                      <div className="ml-[18px] mt-1.5 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+                        <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: c.color }} />
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
             </div>
-            <ul className="mt-4 space-y-2">
-              {byCategory.map((c) => {
-                const pct = totalExpense > 0 ? (c.amount / totalExpense) * 100 : 0
-                return (
-                  <li key={c.category} className="flex items-center gap-2 text-sm">
-                    <span
-                      className="h-3 w-3 shrink-0 rounded-full"
-                      style={{ backgroundColor: c.color }}
-                    />
-                    <span className="flex-1 truncate text-slate-700 dark:text-slate-300">
-                      {c.label}
-                    </span>
-                    <span className="text-slate-500 dark:text-slate-400">{pct.toFixed(0)}%</span>
-                    <span className="w-28 text-right font-medium text-slate-900 dark:text-slate-100">
-                      {formatBRL(c.amount)}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-          </>
-        ) : (
-          <p className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">
-            Adicione saídas para ver os gastos por categoria.
-          </p>
-        )}
+          ) : (
+            <EmptyState
+              icon={<PieChartIcon />}
+              title="Sem saídas no período"
+              description="Adicione saídas para ver os gastos por categoria."
+            />
+          )}
+        </Card>
       </div>
-      </div>
-    </>
+    </div>
   )
 }

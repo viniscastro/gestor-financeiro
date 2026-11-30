@@ -11,6 +11,7 @@ import {
   Trash2,
   Wallet,
 } from '@/components/icons'
+import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { formatBRL } from '@/lib/format'
 import type { AccountDto, SavingsGoalDto } from '@/lib/types'
@@ -238,7 +239,7 @@ export default function GoalsManager() {
   }
 
   const inputClass =
-    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500'
+    'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-card outline-none transition placeholder:text-slate-400 hover:border-border-strong focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-900 dark:placeholder:text-slate-500'
 
   const totalSaved = goals.reduce((sum, g) => sum + g.currentAmount, 0)
 
@@ -248,12 +249,15 @@ export default function GoalsManager() {
 
   const accountOptions = accounts.map((a) => ({ value: a.id, label: a.name }))
 
+  const totalTarget = goals.reduce((sum, g) => sum + g.targetAmount, 0)
+  const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Metas de economia</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-300">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">Metas de economia</h1>
+          <p className="text-sm text-muted">
             Defina objetivos e acompanhe o progresso
           </p>
         </div>
@@ -262,7 +266,7 @@ export default function GoalsManager() {
             <button
               type="button"
               onClick={() => openTopup()}
-              className="flex items-center gap-2 rounded-lg border border-brand-500 bg-transparent px-4 py-2.5 text-sm font-semibold text-brand-600 transition hover:bg-brand-500 hover:text-white dark:border-brand-700 dark:text-brand-400 dark:hover:bg-brand-500 dark:hover:text-white"
+              className="flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground shadow-card transition hover:border-border-strong hover:bg-surface-2"
             >
               <Wallet aria-hidden="true" className="h-4 w-4" />
               Adicionar saldo
@@ -271,7 +275,7 @@ export default function GoalsManager() {
           <button
             type="button"
             onClick={openCreate}
-            className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500"
+            className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition"
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
             Nova meta
@@ -279,27 +283,43 @@ export default function GoalsManager() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Guardado</p>
-        <p className="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-          {formatBRL(totalSaved)}
-        </p>
+      <div className="surface flex flex-wrap items-center gap-x-8 gap-y-4 p-5">
+        <div>
+          <p className="text-[13px] font-medium text-muted">Total guardado</p>
+          <p className="num mt-1 text-3xl font-semibold tracking-tight text-foreground">{formatBRL(totalSaved)}</p>
+        </div>
+        {totalTarget > 0 && (
+          <div className="min-w-56 flex-1">
+            <div className="mb-1.5 flex justify-between text-xs text-muted">
+              <span>
+                de <span className="num font-medium text-foreground">{formatBRL(totalTarget)}</span> em objetivos
+              </span>
+              <span className="num font-semibold text-foreground">{overallPct}%</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-brand-500 to-fuchsia-500"
+                style={{ width: `${overallPct}%` }}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
           {error}
         </p>
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-16 dark:border-slate-700 dark:bg-slate-800">
-          <LoaderCircle aria-hidden="true" className="h-6 w-6 animate-spin text-brand-600 dark:text-brand-400" />
+        <div className="surface flex items-center justify-center p-16">
+          <LoaderCircle aria-hidden="true" className="h-6 w-6 animate-spin text-brand-500" />
         </div>
       ) : goals.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-800">
-          <Flag aria-hidden="true" className="mx-auto h-10 w-10 text-slate-400" />
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-300">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-strong bg-surface/50 px-6 py-12 text-center">
+          <Flag aria-hidden="true" className="mb-1 h-12 w-12 rounded-xl border border-border bg-surface-2 p-3 text-muted" />
+          <p className="mt-3 text-sm font-medium text-foreground">
             Nenhuma meta criada ainda. Ex.: viagem, reserva de emergência, entrada do
             carro...
           </p>
@@ -311,33 +331,40 @@ export default function GoalsManager() {
             return (
               <div
                 key={goal.id}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800"
+                className="group surface p-5"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
                     <div
                       className={`flex h-10 w-10 items-center justify-center rounded-xl ${
                         done
-                          ? 'bg-emerald-500 text-white'
-                          : 'bg-sky-500 text-white'
+                          ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
+                          : 'bg-brand-50 text-brand-600 dark:bg-brand-500/12 dark:text-brand-300'
                       }`}
                     >
                       <CategoryIcon icon={goal.icon ?? CATEGORY_ICONS[0]} className="h-5 w-5" />
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">
                         {goal.name}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {goal.percent}%
-                      </p>
+                      {done ? (
+                        <Badge tone="success" dot>Concluída</Badge>
+                      ) : goal.targetDate ? (
+                        <p className="flex items-center gap-1 text-xs text-muted">
+                          <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
+                          até {formatDate(goal.targetDate)}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted">Sem prazo</p>
+                      )}
                     </div>
                   </div>
                   <div className="flex gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                     <button
                       type="button"
                       onClick={() => openEdit(goal)}
-                      className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-foreground"
                       aria-label="Editar"
                     >
                       <Pencil aria-hidden="true" className="h-4 w-4" />
@@ -345,7 +372,7 @@ export default function GoalsManager() {
                     <button
                       type="button"
                       onClick={() => handleDelete(goal)}
-                      className="rounded-lg p-2 text-slate-500 hover:bg-rose-500 hover:text-white dark:text-slate-300 dark:hover:text-white"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
                       aria-label="Excluir"
                     >
                       <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -353,38 +380,22 @@ export default function GoalsManager() {
                   </div>
                 </div>
 
-                <div
-                  className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
-                  role="progressbar"
-                  aria-valuenow={Math.min(goal.percent, 100)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`Progresso: ${goal.percent}%`}
-                >
-                  <div
-                    className={`h-full rounded-full transition-all ${
-                      done
-                        ? 'bg-emerald-500'
-                        : 'bg-gradient-to-r from-sky-500 to-emerald-500'
-                    }`}
-                    style={{ width: `${Math.min(goal.percent, 100)}%` }}
-                  />
-                </div>
-
-                <div className="mt-2 flex items-baseline justify-between">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                    {formatBRL(goal.currentAmount)}
-                    <span className="font-normal text-slate-500 dark:text-slate-400"> de {formatBRL(goal.targetAmount)}</span>
-                  </p>
-                  {goal.targetDate && (
-                    <p className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                      <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
-                      {formatDate(goal.targetDate)}
+                <div className="mt-5 flex items-center gap-4">
+                  <ProgressRing value={goal.percent} done={done} />
+                  <div className="min-w-0">
+                    <p className="num text-xl font-semibold tracking-tight text-foreground">
+                      {formatBRL(goal.currentAmount)}
                     </p>
-                  )}
+                    <p className="num text-xs text-muted">de {formatBRL(goal.targetAmount)}</p>
+                    {!done && (
+                      <p className="num mt-1 text-xs text-muted">
+                        Faltam <span className="font-medium text-foreground">{formatBRL(Math.max(0, goal.targetAmount - goal.currentAmount))}</span>
+                      </p>
+                    )}
+                  </div>
                 </div>
                 {goal.autoContributeAmount != null && goal.autoContributeDayOfMonth != null && (
-                  <div className="mt-2 flex items-center gap-1.5 rounded-md bg-violet-50 px-2 py-1 text-xs text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">
+                  <div className="mt-4 flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-2.5 py-1.5 text-xs text-muted">
                     <Repeat aria-hidden="true" className="h-3 w-3" />
                     <span>
                       Aporte automático: {formatBRL(goal.autoContributeAmount)} no dia {goal.autoContributeDayOfMonth}
@@ -405,7 +416,7 @@ export default function GoalsManager() {
         >
             <div className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Meta <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
                 </label>
                 <Select
@@ -417,7 +428,7 @@ export default function GoalsManager() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Valor (R$) <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
                 </label>
                 <CurrencyInput
@@ -430,7 +441,7 @@ export default function GoalsManager() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Descontar de <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
                 </label>
                 <Select
@@ -445,7 +456,7 @@ export default function GoalsManager() {
                 <button
                   type="button"
                   onClick={() => setTopupOpen(false)}
-                  className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+                  className="flex-1 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground shadow-card transition hover:border-border-strong hover:bg-surface-2"
                 >
                   Cancelar
                 </button>
@@ -453,7 +464,7 @@ export default function GoalsManager() {
                   type="button"
                   onClick={handleTopup}
                   disabled={topupLoading || !topupAmount || !topupGoalId || !topupAccountId}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {topupLoading && <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />}
                   Guardar
@@ -471,7 +482,7 @@ export default function GoalsManager() {
         >
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor="name" className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Nome <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
                 </label>
                 <input
@@ -487,7 +498,7 @@ export default function GoalsManager() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Ícone
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -511,7 +522,7 @@ export default function GoalsManager() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="target" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <label htmlFor="target" className="mb-1.5 block text-[13px] font-medium text-foreground">
                     Valor da meta (R$) <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
                   </label>
                   <CurrencyInput
@@ -523,7 +534,7 @@ export default function GoalsManager() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="targetDate" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <label htmlFor="targetDate" className="mb-1.5 block text-[13px] font-medium text-foreground">
                     Data alvo
                   </label>
                   <DatePicker
@@ -534,7 +545,7 @@ export default function GoalsManager() {
               </div>
 
               <div>
-                <label htmlFor="current" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor="current" className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Valor guardado (R$)
                 </label>
                 <CurrencyInput
@@ -547,7 +558,7 @@ export default function GoalsManager() {
 
               {Number(currentAmount) > 0 && (
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                     Descontar de
                   </label>
                   <Select
@@ -632,7 +643,7 @@ export default function GoalsManager() {
               </div>
 
               {formError && (
-                <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+                <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
                   {formError}
                 </p>
               )}
@@ -640,7 +651,7 @@ export default function GoalsManager() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving && <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />}
                 {editing ? 'Salvar alterações' : 'Criar meta'}
@@ -655,6 +666,34 @@ export default function GoalsManager() {
         onConfirm={confirmDelete}
         onCancel={() => { setConfirmOpen(false); setConfirmTarget(null) }}
       />
+    </div>
+  )
+}
+
+function ProgressRing({ value, done }: { value: number; done: boolean }) {
+  const pct = Math.max(0, Math.min(100, value))
+  const r = 26
+  const c = 2 * Math.PI * r
+  return (
+    <div className="relative h-16 w-16 shrink-0" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso: ${pct}%`}>
+      <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90" aria-hidden="true">
+        <circle cx="32" cy="32" r={r} fill="none" strokeWidth="6" className="stroke-surface-2" />
+        <circle
+          cx="32"
+          cy="32"
+          r={r}
+          fill="none"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - pct / 100)}
+          className={done ? 'stroke-emerald-500' : 'stroke-brand-500'}
+          style={{ transition: 'stroke-dashoffset 400ms ease' }}
+        />
+      </svg>
+      <span className="num absolute inset-0 flex items-center justify-center text-xs font-semibold text-foreground">
+        {Math.round(value)}%
+      </span>
     </div>
   )
 }

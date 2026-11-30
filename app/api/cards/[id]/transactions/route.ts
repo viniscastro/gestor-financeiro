@@ -55,7 +55,7 @@ export async function GET(request: NextRequest, ctx: Params) {
 
   const transactions = await prisma.transaction.findMany({
     where: { userId: session.user.id, creditCardId: card.id, date: { gte, lt } },
-    include: { account: { select: { name: true, color: true } }, category: { select: { id: true, name: true, color: true } } },
+    include: { account: { select: { name: true, color: true } }, category: { select: { id: true, name: true, color: true, icon: true } } },
     orderBy: { date: 'desc' },
   })
 
@@ -119,7 +119,7 @@ export async function POST(request: NextRequest, ctx: Params) {
         categoryId: categoryId ?? null,
         creditCardId: card.id,
       },
-      include: { account: { select: { name: true, color: true } }, category: { select: { id: true, name: true, color: true } } },
+      include: { account: { select: { name: true, color: true } }, category: { select: { id: true, name: true, color: true, icon: true } } },
     })
     await notifyCardDiscount(session.user.id, description, totalCents)
     return NextResponse.json(toTransactionDto(discount), { status: 201 })
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest, ctx: Params) {
         categoryId: categoryId ?? null,
         creditCardId: card.id,
       },
-      include: { account: { select: { name: true, color: true } }, category: { select: { id: true, name: true, color: true } } },
+      include: { account: { select: { name: true, color: true } }, category: { select: { id: true, name: true, color: true, icon: true } } },
     })
     return NextResponse.json(toTransactionDto(transaction), { status: 201 })
   }
@@ -162,7 +162,7 @@ export async function POST(request: NextRequest, ctx: Params) {
           installmentCurrent: i + 1,
           installmentTotal: totalInstallments,
         },
-        include: { account: { select: { name: true, color: true } }, category: { select: { id: true, name: true, color: true } } },
+        include: { account: { select: { name: true, color: true } }, category: { select: { id: true, name: true, color: true, icon: true } } },
       })
     })
   )

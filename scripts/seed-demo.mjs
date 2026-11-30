@@ -132,6 +132,29 @@ for (let m = 5; m >= 0; m--) {
   if (upTo(22)) await tx('EXPENSE', 'Cinema e streaming', between(8000, 19000), day(22), nubank, categories.lazer)
 }
 
+// Recorrências já "geradas" no mês atual, para não duplicar as transações acima.
+const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+const recurring = [
+  { description: 'Salário', amountCents: 980000, type: 'INCOME', categoryId: categories.salario.id, accountId: nubank.id, dayOfMonth: 5 },
+  { description: 'Aluguel', amountCents: 280000, type: 'EXPENSE', categoryId: categories.moradia.id, accountId: nubank.id, dayOfMonth: 8 },
+  { description: 'Plano de saúde', amountCents: 62000, type: 'EXPENSE', categoryId: categories.saude.id, accountId: nubank.id, dayOfMonth: 15 },
+  { description: 'Curso de inglês', amountCents: 35000, type: 'EXPENSE', categoryId: categories.educacao.id, accountId: itau.id, dayOfMonth: 12 },
+]
+for (const [i, r] of recurring.entries()) {
+  await insert('RecurringRule', {
+    id: id(),
+    userId,
+    kind: 'TRANSACTION',
+    active: true,
+    notifyDaysBefore: 3,
+    lastMaterializedMonth: thisMonth,
+    position: i,
+    createdAt: ts,
+    updatedAt: ts,
+    ...r,
+  })
+}
+
 await insert('Budget', { id: id(), userId, categoryId: categories.restaurantes.id, amountCents: 30000, createdAt: ts, updatedAt: ts })
 await insert('Budget', { id: id(), userId, categoryId: categories.mercado.id, amountCents: 220000, createdAt: ts, updatedAt: ts })
 

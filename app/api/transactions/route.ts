@@ -10,7 +10,7 @@ import { cleanupCardRecurringTransactions } from '@/lib/recurring'
 const transactionInclude = {
   account: { select: { name: true, color: true } },
   creditCard: { select: { name: true } },
-  category: { select: { id: true, name: true, color: true } },
+  category: { select: { id: true, name: true, color: true, icon: true } },
 } as const
 
 export async function GET(request: NextRequest) {

@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
-import { Download, LoaderCircle, Plus, Search, FileText, Trash2, Upload } from '@/components/icons'
+import { ArrowUpDown, Download, LoaderCircle, Plus, Search, FileText, Trash2, TrendingDown, TrendingUp, Upload } from '@/components/icons'
+import { PageHeader } from '@/components/ui/page-header'
+import { Button } from '@/components/ui/button'
+import { inputClass } from '@/components/ui/field'
 import TransactionForm from '@/components/transaction-form'
 import TransactionList from '@/components/transaction-list'
 import ConfirmDialog from '@/components/confirm-dialog'
@@ -311,164 +314,148 @@ export default function TransactionsPage() {
     ]
   }, [months])
 
+  const hasExtraFilters =
+    search !== '' ||
+    typeFilter !== 'ALL' ||
+    accountFilter !== 'ALL' ||
+    categoryFilter !== 'ALL' ||
+    dateFrom !== '' ||
+    dateTo !== ''
+
+  function clearFilters() {
+    setSearch('')
+    setTypeFilter('ALL')
+    setAccountFilter('ALL')
+    setCategoryFilter('ALL')
+    setDateFrom('')
+    setDateTo('')
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Transações</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Entradas e saídas em um só lugar
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setImportOpen(true)}
-            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-700"
-          >
-            <Upload aria-hidden="true" className="h-4 w-4" />
-            Importar
-          </button>
-          <button
-            type="button"
-            onClick={exportExcel}
-            disabled={filtered.length === 0}
-            className="flex items-center gap-2 rounded-lg bg-slate-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-700 dark:hover:bg-slate-600"
-          >
-            <Download aria-hidden="true" className="h-4 w-4" />
-            Excel
-          </button>
-          <button
-            type="button"
-            onClick={exportPdf}
-            disabled={filtered.length === 0}
-            className="flex items-center gap-2 rounded-lg bg-slate-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-700 dark:hover:bg-slate-600"
-          >
-            <FileText aria-hidden="true" className="h-4 w-4" />
-            PDF
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setEditing(null)
-              setFormOpen(true)
-            }}
-            className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500"
-          >
-            <Plus aria-hidden="true" className="h-4 w-4" />
-            Nova transação
-          </button>
-        </div>
+      <PageHeader
+        title="Transações"
+        description="Entradas e saídas em um só lugar"
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setImportOpen(true)}>
+              <Upload aria-hidden="true" className="h-4 w-4" />
+              Importar
+            </Button>
+            <Button variant="secondary" onClick={exportExcel} disabled={filtered.length === 0} title="Exportar para Excel">
+              <Download aria-hidden="true" className="h-4 w-4" />
+              Excel
+            </Button>
+            <Button variant="secondary" onClick={exportPdf} disabled={filtered.length === 0} title="Exportar para PDF">
+              <FileText aria-hidden="true" className="h-4 w-4" />
+              PDF
+            </Button>
+            <Button
+              onClick={() => {
+                setEditing(null)
+                setFormOpen(true)
+              }}
+            >
+              <Plus aria-hidden="true" weight="bold" className="h-4 w-4" />
+              Nova transação
+            </Button>
+          </>
+        }
+      />
+
+      <div className="surface grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {[
+          { label: 'Entradas', value: totals.income, Icon: TrendingUp, tone: 'text-emerald-600 dark:text-emerald-400', chip: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' },
+          { label: 'Saídas', value: totals.expense, Icon: TrendingDown, tone: 'text-foreground', chip: 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400' },
+          {
+            label: 'Resultado',
+            value: totals.balance,
+            Icon: ArrowUpDown,
+            tone: totals.balance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400',
+            chip: 'bg-brand-50 text-brand-600 dark:bg-brand-500/12 dark:text-brand-300',
+          },
+        ].map(({ label, value, Icon, tone, chip }) => (
+          <div key={label} className="flex items-center gap-3 p-4 sm:p-5">
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${chip}`}>
+              <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-muted">{label}</p>
+              <p className={`num truncate text-lg font-semibold tracking-tight ${tone}`}>{formatBRL(value)}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Entradas</p>
-          <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">
-            {formatBRL(totals.income)}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Saídas</p>
-          <p className="mt-1 text-lg font-bold text-rose-600 dark:text-rose-400">
-            {formatBRL(totals.expense)}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Resultado</p>
-          <p
-            className={`mt-1 text-lg font-bold ${
-              totals.balance >= 0
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-rose-600 dark:text-rose-400'
-            }`}
-          >
-            {formatBRL(totals.balance)}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-52">
-          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
-          <input
-            type="text"
-            aria-label="Buscar transações"
-            placeholder="Buscar por descrição, categoria ou conta..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:placeholder:text-slate-500"
+      <div className="surface space-y-3 p-3 sm:p-4">
+        <div className="flex flex-col gap-3 lg:flex-row">
+          <div className="relative min-w-52 flex-1">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              type="text"
+              aria-label="Buscar transações"
+              placeholder="Buscar por descrição, categoria ou conta..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className={`${inputClass} pl-9`}
+            />
+          </div>
+          <Select
+            value={monthFilter}
+            onChange={setMonthFilter}
+            options={monthOptions}
+            className="lg:w-52"
           />
         </div>
-        <Select
-          value={typeFilter}
-          onChange={(v) => setTypeFilter(v as TypeFilter)}
-          options={typeOptions}
-          className="sm:w-auto min-w-[160px]"
-        />
-        <Select
-          value={accountFilter}
-          onChange={setAccountFilter}
-          options={accountOptions}
-          className="sm:w-auto min-w-[160px]"
-        />
-        <Select
-          value={categoryFilter}
-          onChange={setCategoryFilter}
-          options={categoryOptions}
-          className="sm:w-auto min-w-[160px]"
-        />
-        <Select
-          value={monthFilter}
-          onChange={setMonthFilter}
-          options={monthOptions}
-          className="sm:w-auto min-w-[160px]"
-        />
-        <DatePicker
-          value={dateFrom}
-          onChange={setDateFrom}
-          className="sm:w-auto min-w-[140px]"
-        />
-        <DatePicker
-          value={dateTo}
-          onChange={setDateTo}
-          className="sm:w-auto min-w-[140px]"
-        />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <Select value={typeFilter} onChange={(v) => setTypeFilter(v as TypeFilter)} options={typeOptions} />
+          <Select value={accountFilter} onChange={setAccountFilter} options={accountOptions} />
+          <Select value={categoryFilter} onChange={setCategoryFilter} options={categoryOptions} />
+          <DatePicker value={dateFrom} onChange={setDateFrom} />
+          <DatePicker value={dateTo} onChange={setDateTo} />
+        </div>
+        {(hasExtraFilters || filtered.length > 0) && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3">
+            {filtered.length > 0 && (
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  onChange={toggleSelectAll}
+                  className="h-4 w-4 rounded border-border-strong accent-brand-600"
+                />
+                Selecionar todas
+                <span className="num font-semibold text-foreground">{filtered.length}</span>
+              </label>
+            )}
+            {hasExtraFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-sm font-medium text-brand-600 transition hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+              >
+                Limpar filtros
+              </button>
+            )}
+            {selectedCount > 0 && (
+              <Button variant="danger" size="sm" className="ml-auto" onClick={() => setBulkOpen(true)}>
+                <Trash2 aria-hidden="true" className="h-4 w-4" />
+                Excluir {selectedCount} {selectedCount === 1 ? 'selecionada' : 'selecionadas'}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
-      {filtered.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-            <input
-              type="checkbox"
-              checked={allSelected}
-              onChange={toggleSelectAll}
-              className="h-4 w-4 rounded border-slate-300 accent-brand-600"
-            />
-            Selecionar todas ({filtered.length})
-          </label>
-          {selectedCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setBulkOpen(true)}
-              className="ml-auto flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-rose-500"
-            >
-              <Trash2 aria-hidden="true" className="h-4 w-4" />
-              Excluir selecionadas ({selectedCount})
-            </button>
-          )}
-        </div>
-      )}
-
       {error && (
-        <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
           {error}
         </p>
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-16 dark:border-slate-700 dark:bg-slate-800">
-          <LoaderCircle aria-hidden="true" className="h-6 w-6 animate-spin text-brand-600 dark:text-brand-400" />
+        <div className="surface flex items-center justify-center p-16">
+          <LoaderCircle aria-hidden="true" className="h-6 w-6 animate-spin text-brand-500" />
         </div>
       ) : (
         <TransactionList

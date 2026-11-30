@@ -138,7 +138,7 @@ function TransactionFormBody({
   }
 
   const inputClass =
-    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500'
+    'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-card outline-none transition placeholder:text-slate-400 hover:border-border-strong focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-900 dark:placeholder:text-slate-500'
 
   const categoryOptions: SelectOption[] = flattenCategories(availableCategories)
   const accountOptions: SelectOption[] = accounts.map((a) => ({ value: a.id, label: a.name }))
@@ -152,7 +152,7 @@ function TransactionFormBody({
     >
 
       <form onSubmit={handleSubmit} className="space-y-4">
-          <div role="tablist" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+          <div role="tablist" className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-surface-2 p-1">
             <button
               type="button"
               role="tab"
@@ -160,8 +160,8 @@ function TransactionFormBody({
               onClick={() => switchType('INCOME')}
               className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
                 type === 'INCOME'
-                  ? 'bg-brand-600 text-white shadow'
-                  : 'text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-200'
+                  ? 'bg-surface font-semibold text-foreground shadow-card ring-1 ring-black/5 dark:bg-white/[0.08] dark:ring-white/10'
+                  : 'text-muted hover:text-foreground'
               }`}
             >
               <TrendingUp className="h-4 w-4" />
@@ -174,8 +174,8 @@ function TransactionFormBody({
               onClick={() => switchType('EXPENSE')}
               className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
                 type === 'EXPENSE'
-                  ? 'bg-rose-500 text-white shadow'
-                  : 'text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-200'
+                  ? 'bg-surface font-semibold text-foreground shadow-card ring-1 ring-black/5 dark:bg-white/[0.08] dark:ring-white/10'
+                  : 'text-muted hover:text-foreground'
               }`}
             >
               <TrendingDown className="h-4 w-4" />
@@ -184,7 +184,7 @@ function TransactionFormBody({
           </div>
 
           <div>
-            <label htmlFor="description" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="description" className="mb-1.5 block text-[13px] font-medium text-foreground">
               Descrição <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
             </label>
             <input
@@ -200,7 +200,7 @@ function TransactionFormBody({
           </div>
 
           <div>
-            <label htmlFor="category" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="category" className="mb-1.5 block text-[13px] font-medium text-foreground">
               Categoria <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
             </label>
             <Select
@@ -215,7 +215,7 @@ function TransactionFormBody({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-            <label htmlFor="amount" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="amount" className="mb-1.5 block text-[13px] font-medium text-foreground">
               Valor (R$) <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
               </label>
               <CurrencyInput
@@ -228,7 +228,7 @@ function TransactionFormBody({
               />
             </div>
             <div>
-              <label htmlFor="date" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="date" className="mb-1.5 block text-[13px] font-medium text-foreground">
                 Data <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
               </label>
               <DatePicker
@@ -240,7 +240,7 @@ function TransactionFormBody({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-[13px] font-medium text-foreground">
               Pagamento <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
             </label>
 
@@ -256,7 +256,7 @@ function TransactionFormBody({
                   }}
                   className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
                     paySource === 'ACCOUNT'
-                      ? 'bg-brand-600 text-white shadow'
+                      ? 'bg-surface font-semibold text-foreground shadow-card ring-1 ring-black/5 dark:bg-white/[0.08] dark:ring-white/10'
                       : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
@@ -272,7 +272,7 @@ function TransactionFormBody({
                   }}
                   className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
                     paySource === 'CARD'
-                      ? 'bg-brand-600 text-white shadow'
+                      ? 'bg-surface font-semibold text-foreground shadow-card ring-1 ring-black/5 dark:bg-white/[0.08] dark:ring-white/10'
                       : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
@@ -328,7 +328,7 @@ function TransactionFormBody({
                 className={inputClass}
               />
               {typeof installments === 'number' && installments > 1 && amount && (
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-xs text-muted">
                   {installments}x de {formatBRL(Math.round((Math.round(Number(amount) * 100)) / installments))}
                 </p>
               )}
@@ -348,7 +348,7 @@ function TransactionFormBody({
           )}
 
           {error && (
-            <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
               {error}
             </p>
           )}
@@ -356,7 +356,7 @@ function TransactionFormBody({
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading && <LoaderCircle className="h-4 w-4 animate-spin" />}
             {transaction ? 'Salvar alterações' : 'Adicionar transação'}

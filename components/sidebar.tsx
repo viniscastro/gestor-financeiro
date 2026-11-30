@@ -72,7 +72,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 
 const ADMIN_GROUP = {
   label: 'Administração',
-  items: [{ href: '/admin', label: 'Administração', icon: Send }],
+  items: [{ href: '/admin', label: 'Painel', icon: Send }],
 }
 
 const EXTRA_TITLES: Record<string, { group: string; label: string }> = {

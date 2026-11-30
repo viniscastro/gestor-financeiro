@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { auth } from '@/lib/auth'
+import { getExistingSessionUserId } from '@/lib/session'
 import {
   ArrowLeftRight,
   BarChart3,
@@ -101,8 +101,7 @@ const techStack = [
 ]
 
 export default async function LandingPage() {
-  const session = await auth()
-  if (session?.user?.id) redirect('/dashboard')
+  if (await getExistingSessionUserId()) redirect('/dashboard')
   return (
     <>
       {/* Hero */}

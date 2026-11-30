@@ -16,6 +16,8 @@ export type TransactionDto = {
   categoryId: string | null
   categoryName: string | null
   categoryColor: string | null
+  /** Ícone da categoria (opcional: nem toda rota o carrega). */
+  categoryIcon?: string | null
   transferGroupId: string | null
   recurringId: string | null
   occurrenceMonth: string | null

@@ -160,7 +160,7 @@ export default function DashboardCardEditor() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-500"
+            className="rounded-lg px-4 py-2 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition"
           >
             Concluído
           </button>

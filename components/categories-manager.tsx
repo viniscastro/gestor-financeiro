@@ -270,7 +270,7 @@ export default function CategoriesManager() {
   }
 
   const inputClass =
-    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500'
+    'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-card outline-none transition placeholder:text-slate-400 hover:border-border-strong focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-900 dark:placeholder:text-slate-500'
 
   const filtered = categories.filter((c) => c.type === tab)
 
@@ -288,7 +288,7 @@ export default function CategoriesManager() {
           onDragEnter={depth === 0 ? () => handleDragEnter(index) : undefined}
           onDragEnd={depth === 0 ? handleDragEnd : undefined}
           onDragOver={depth === 0 ? handleDragOver : undefined}
-          className={`group flex items-center gap-2 py-3 transition hover:bg-slate-50 dark:hover:bg-slate-800 ${
+          className={`group flex items-center gap-2 py-3 transition hover:bg-surface-2 ${
             depth === 0 && dragOverIndex === index ? 'border-t-2 border-t-brand-500' : ''
           }`}
           style={{ paddingLeft: `${16 + depth * 40}px`, paddingRight: '16px' }}
@@ -331,15 +331,15 @@ export default function CategoriesManager() {
           )}
           <div
             className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg"
-            style={{ backgroundColor: cat.color }}
+            style={{ backgroundColor: `${cat.color}1f`, color: cat.color }}
           >
-            <CategoryIcon icon={cat.icon} className="h-4 w-4 text-white" />
+            <CategoryIcon icon={cat.icon} className="h-[18px] w-[18px]" />
           </div>
-          <span className="flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+          <span className="flex-1 truncate text-sm font-medium text-foreground">
             {cat.name}
           </span>
           {depth > 0 && (
-            <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <span className="shrink-0 rounded-md bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted ring-1 ring-inset ring-border">
               sub
             </span>
           )}
@@ -348,7 +348,7 @@ export default function CategoriesManager() {
               <button
                 type="button"
                 onClick={() => openCreate(tab, cat.id)}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-foreground"
                 aria-label="Adicionar subcategoria"
                 title="Adicionar subcategoria"
               >
@@ -358,7 +358,7 @@ export default function CategoriesManager() {
             <button
               type="button"
               onClick={() => openEdit(cat)}
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-foreground"
               aria-label="Editar"
             >
               <Pencil aria-hidden="true" className="h-4 w-4" />
@@ -366,7 +366,7 @@ export default function CategoriesManager() {
             <button
               type="button"
               onClick={() => handleDelete(cat)}
-              className="rounded-lg p-2 text-slate-500 hover:bg-rose-500 hover:text-white dark:text-slate-300 dark:hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
               aria-label="Excluir"
             >
               <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -382,15 +382,15 @@ export default function CategoriesManager() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Categorias</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-300">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">Categorias</h1>
+          <p className="text-sm text-muted">
             Gerencie as categorias de entradas e saídas
           </p>
         </div>
         <button
           type="button"
           onClick={() => openCreate(tab)}
-          className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500"
+          className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition"
         >
           <Plus aria-hidden="true" className="h-4 w-4" />
           Nova categoria
@@ -398,12 +398,12 @@ export default function CategoriesManager() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
           {error}
         </p>
       )}
 
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-surface-2 p-1">
         <button
           type="button"
           role="tab"
@@ -411,8 +411,8 @@ export default function CategoriesManager() {
           onClick={() => setTab('INCOME')}
           className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
             tab === 'INCOME'
-              ? 'bg-brand-600 text-white shadow'
-              : 'text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-200'
+              ? 'bg-surface font-semibold text-foreground shadow-card ring-1 ring-black/5 dark:bg-white/[0.08] dark:ring-white/10'
+              : 'text-muted hover:text-foreground'
           }`}
         >
           <TrendingUp aria-hidden="true" className="h-4 w-4" />
@@ -425,8 +425,8 @@ export default function CategoriesManager() {
           onClick={() => setTab('EXPENSE')}
           className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
             tab === 'EXPENSE'
-              ? 'bg-rose-500 text-white shadow'
-              : 'text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-200'
+              ? 'bg-surface font-semibold text-foreground shadow-card ring-1 ring-black/5 dark:bg-white/[0.08] dark:ring-white/10'
+              : 'text-muted hover:text-foreground'
           }`}
         >
           <TrendingDown aria-hidden="true" className="h-4 w-4" />
@@ -435,18 +435,18 @@ export default function CategoriesManager() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-16 dark:border-slate-700 dark:bg-slate-800">
-          <LoaderCircle aria-hidden="true" className="h-6 w-6 animate-spin text-brand-600 dark:text-brand-400" />
+        <div className="surface flex items-center justify-center p-16">
+          <LoaderCircle aria-hidden="true" className="h-6 w-6 animate-spin text-brand-500" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-800">
-          <Tags aria-hidden="true" className="mx-auto h-10 w-10 text-slate-400" />
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-300">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-strong bg-surface/50 px-6 py-12 text-center">
+          <Tags aria-hidden="true" className="mb-1 h-12 w-12 rounded-xl border border-border bg-surface-2 p-3 text-muted" />
+          <p className="mt-3 text-sm font-medium text-foreground">
             Nenhuma categoria {tab === 'EXPENSE' ? 'de saída' : 'de entrada'}.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+        <div className="overflow-hidden surface">
           <ul className="divide-y divide-slate-100 dark:divide-slate-800">
             {filtered.map((cat, index) => renderCategory(cat, index))}
           </ul>
@@ -461,7 +461,7 @@ export default function CategoriesManager() {
         >
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="catName" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor="catName" className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Nome <span className="text-rose-500">*</span><span className="sr-only"> (obrigatório)</span>
                 </label>
                 <input
@@ -477,7 +477,7 @@ export default function CategoriesManager() {
               </div>
 
               <div>
-                <label htmlFor="catParent" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor="catParent" className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Categoria pai
                 </label>
                 <Select
@@ -489,7 +489,7 @@ export default function CategoriesManager() {
                 />
               </div>
 
-              <div role="tablist" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+              <div role="tablist" className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-surface-2 p-1">
                 <button
                   type="button"
                   role="tab"
@@ -497,8 +497,8 @@ export default function CategoriesManager() {
                   onClick={() => { setNewType('INCOME'); setNewParentId('') }}
                   className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
                     newType === 'INCOME'
-                      ? 'bg-brand-600 text-white shadow'
-                      : 'text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-200'
+                      ? 'bg-surface font-semibold text-foreground shadow-card ring-1 ring-black/5 dark:bg-white/[0.08] dark:ring-white/10'
+                      : 'text-muted hover:text-foreground'
                   }`}
                 >
           <TrendingUp aria-hidden="true" className="h-4 w-4" />
@@ -511,8 +511,8 @@ export default function CategoriesManager() {
                   onClick={() => { setNewType('EXPENSE'); setNewParentId('') }}
                   className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
                     newType === 'EXPENSE'
-                      ? 'bg-rose-500 text-white shadow'
-                      : 'text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-200'
+                      ? 'bg-surface font-semibold text-foreground shadow-card ring-1 ring-black/5 dark:bg-white/[0.08] dark:ring-white/10'
+                      : 'text-muted hover:text-foreground'
                   }`}
                 >
           <TrendingDown aria-hidden="true" className="h-4 w-4" />
@@ -521,14 +521,14 @@ export default function CategoriesManager() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Cor
                 </label>
                 <ColorPicker value={newColor} onChange={setNewColor} />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">
                   Ícone
                 </label>
                 <div className="flex flex-wrap gap-1">
@@ -551,7 +551,7 @@ export default function CategoriesManager() {
               </div>
 
               {formError && (
-                <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+                <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
                   {formError}
                 </p>
               )}
@@ -559,7 +559,7 @@ export default function CategoriesManager() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-brand-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(76_29_149/0.35)] hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 active:scale-[0.98] transition disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving && <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />}
                 {editing ? 'Salvar alterações' : 'Criar categoria'}
